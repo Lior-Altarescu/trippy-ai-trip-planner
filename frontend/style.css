@@ -1430,17 +1430,9 @@ fieldset:has(.tripNotes) {
   background: #dbe8ff;
 }
 .travelNotice {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #dde7f4;
-  color: #49617e;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.travelNotice strong {
-  color: #234367;
-}
-.travelNotice p {
-  margin: 6px 0 0;
-  color: inherit;
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }

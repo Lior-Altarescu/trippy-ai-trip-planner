@@ -864,15 +864,8 @@ function App({ authError }: { authError: string }) {
           )}
           {error && <p role="alert">{error}</p>}
           <footer className="travelNotice">
-            <strong>Trippy is a personal project.</strong> AI suggestions and
-            third-party information can be wrong or out of date. Before booking
-            or traveling, verify all details with official sources, including
-            locations, routes, travel times, opening hours and availability.
-            <p>
-              You use Trippy at your own risk. To the extent permitted by law,
-              the creator accepts no liability for errors, omissions or losses
-              resulting from reliance on this information.
-            </p>
+            Trippy is a personal project and may make mistakes. Verify all
+            details with official sources and use Trippy at your own risk.
           </footer>
         </section>
       </main>
