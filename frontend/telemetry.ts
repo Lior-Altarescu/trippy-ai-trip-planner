@@ -40,11 +40,15 @@ function send(fn: () => void) {
 export function pageView(page: Screen) {
   screen = page;
   send(() =>
-    client?.capture("$pageview", {
-      screen: page,
-      $current_url: location.origin + "/" + page,
-      $pathname: "/" + page,
-    }),
+    client?.capture(
+      "$pageview",
+      {
+        screen: page,
+        $current_url: location.origin + "/" + page,
+        $pathname: "/" + page,
+      },
+      { send_instantly: true },
+    ),
   );
 }
 export function track(action: Action) {
@@ -134,6 +138,7 @@ export async function startMonitoring(api: string) {
       return;
     const { default: ph } = await import("posthog-js");
     ph.init(token, {
+      defaults: "2026-08-30",
       opt_out_useragent_filter:
         location.hostname === "127.0.0.1" && token === "phc_test_local",
       api_host: host,
@@ -150,6 +155,8 @@ export async function startMonitoring(api: string) {
       disable_product_tours: true,
       enable_heatmaps: false,
       session_recording: {
+        streamNetworkBody: false,
+        captureJsonLd: false,
         maskAllInputs: true,
         maskTextSelector: "*",
         blockSelector:
