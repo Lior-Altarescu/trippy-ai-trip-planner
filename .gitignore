@@ -1,0 +1,24 @@
+node_modules/
+.env
+*.sqlite*
+supabase/.temp/
+supabase/.branches/
+frontend/dist/
+.trippy-*.json
+
+.vercel/
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.env
+*.env.*
+!.env.example
+*.sql.gz
+*.dump
+
+# Local coding assistant tools
+.agents/
+skills-lock.json

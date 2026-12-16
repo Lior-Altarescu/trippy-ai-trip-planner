@@ -1,0 +1,92 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7000);
+  const origin = "http://127.0.0.1:5173";
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
+  const token =
+    encode({ alg: "HS256" }) +
+    "." +
+    encode({ sub: "test", exp: now + 3600, iat: now }) +
+    ".ZmFrZQ";
+  const user = {
+    id: "test",
+    aud: "authenticated",
+    role: "authenticated",
+    app_metadata: { provider: "google" },
+    user_metadata: {},
+  };
+  await page.route("**/api/auth/config", (r) =>
+    r.fulfill({
+      json: { url: "https://auth.example.com", publishableKey: "test" },
+    }),
+  );
+  let enabled = false,
+    challenge = "";
+  await page.route("https://auth.example.com/**", async (r) => {
+    const url = new URL(r.request().url());
+    if (url.pathname.endsWith("/settings"))
+      return r.fulfill({ json: { external: { google: enabled } } });
+    if (url.pathname.endsWith("/authorize")) {
+      assert.equal(url.searchParams.get("provider"), "google");
+      challenge = url.searchParams.get("code_challenge");
+      return r.fulfill({
+        status: 302,
+        headers: { location: origin + "/?code=test" },
+      });
+    }
+    if (url.pathname.endsWith("/token")) {
+      const { createHash } = await import("node:crypto");
+      const { code_verifier } = r.request().postDataJSON();
+      assert.equal(
+        createHash("sha256").update(code_verifier).digest("base64url"),
+        challenge,
+      );
+      return r.fulfill({
+        json: {
+          access_token: token,
+          refresh_token: "refresh",
+          expires_in: 3600,
+          token_type: "bearer",
+          user,
+        },
+      });
+    }
+    if (url.pathname.endsWith("/logout")) return r.fulfill({ status: 204 });
+    return r.fulfill({ json: user });
+  });
+  await page.goto(origin);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "trippy-session",
+      JSON.stringify({ access_token: "guest" }),
+    ),
+  );
+  await click("Guest");
+  await click("Continue with Google");
+  await page.getByText(/not enabled yet/).waitFor();
+  enabled = true;
+  await click("Continue with Google");
+  await click("Account");
+  assert.ok(challenge);
+  await click("Sign out");
+  await page.getByRole("button", { name: "Guest", exact: true }).waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("trippy-session")).access_token,
+    ),
+    "guest",
+  );
+  console.log(
+    "Mock Google PKCE, disabled provider, logout and guest restoration passed",
+  );
+} finally {
+  await browser.close();
+}

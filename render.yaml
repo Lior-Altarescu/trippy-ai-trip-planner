@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: trippy-api
+    runtime: node
+    plan: free
+    buildCommand: node scripts/check-secrets.mjs && pnpm install --frozen-lockfile --prod
+    startCommand: bun backend/server.ts
+    healthCheckPath: /health
+    envVars:
+      - key: BUN_VERSION
+        value: 1.4.3
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: OPENROUTER_MODEL
+        value: z-ai/glm-5.3-flash
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false

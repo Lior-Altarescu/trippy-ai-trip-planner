@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "Preserve",
+    "types": ["bun", "vite/client"],
+    "jsx": "react-jsx",
+    "skipLibCheck": true
+  }
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Trippy · Quality</title>
+  <style>
+    body {
+      margin: 4vw auto;
+      width: min(92%, 960px);
+      background: #f2f7ff;
+      color: #132b52;
+      font: 16px/1.55 system-ui;
+    }
+    header,
+    section {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    article,
+    details {
+      background: white;
+      border: 1px solid #dae6fa;
+      border-radius: 16px;
+      padding: 20px;
+      overflow: auto;
+    }
+    article {
+      flex: 1;
+      min-width: 115px;
+    }
+    strong {
+      display: block;
+      font-size: 30px;
+      color: #1756d8;
+    }
+    b {
+      color: #1756d8;
+    }
+    small {
+      color: #475e83;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 9px;
+      border-bottom: 1px solid #e5edfa;
+      font-size: 14px;
+    }
+    td:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+    tr.fail {
+      color: #a13b12;
+      background: #fff4ed;
+    }
+  </style>
+  <header>
+    <h1>Trippy <b>Quality</b></h1>
+    <small>Local only · refreshes every 10 seconds</small>
+  </header>
+  <section id="cards"></section>
+  <h2>AI calls</h2>
+  <article id="live"></article>
+  <h2>Offline evaluations</h2>
+  <p id="stamp"></p>
+  <article id="report"></article>
+  <script>
+    function node(tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    }
+    function table(id, headers, rows, empty) {
+      const root = document.getElementById(id);
+      root.replaceChildren();
+      if (!rows.length) {
+        root.textContent = empty;
+        return;
+      }
+      const t = node("table", "");
+      root.append(t);
+      const header = t.insertRow();
+      for (const h of headers) header.append(node("th", h));
+      for (const [fail, ...values] of rows) {
+        const row = t.insertRow();
+        if (fail) row.className = "fail";
+        for (const v of values) row.insertCell().textContent = v;
+      }
+    }
+    async function update() {
+      const { evals: e, calls: c } = await (await fetch("/data")).json();
+      const latency = c.map((x) => x.seconds).sort((a, b) => a - b);
+      const cards = document.getElementById("cards");
+      cards.replaceChildren();
+      for (const [label, value] of [
+        ["Checks passed", e ? e.metrics - e.failed + " / " + e.metrics : "—"],
+        ["Recent calls", c.length],
+        ["Errors", c.filter((x) => x.error).length],
+        [
+          "P95 latency",
+          c.length
+            ? latency[Math.ceil(c.length * 0.95) - 1].toFixed(2) + "s"
+            : "—",
+        ],
+      ]) {
+        const card = node("article", label);
+        card.append(node("strong", value));
+        cards.append(card);
+      }
+      document.getElementById("stamp").textContent = e
+        ? new Date(e.at).toLocaleString()
+        : "";
+      table(
+        "live",
+        ["Time", "Operation", "Model", "Places", "Latency", "Result"],
+        c
+          .slice(0, 20)
+          .map((x) => [
+            x.error,
+            new Date(x.at).toLocaleString(),
+            x.operation,
+            x.model,
+            x.count,
+            x.seconds.toFixed(2) + "s",
+            x.error ? "Error" : "OK",
+          ]),
+        "No AI calls recorded in this server session.",
+      );
+      table(
+        "report",
+        ["Check", "Passed"],
+        (e?.report ?? []).map((x) => [
+          x.passed !== x.total,
+          x.name,
+          x.passed + " / " + x.total,
+        ]),
+        "Run pnpm eval to populate this report.",
+      );
+    }
+    update();
+    setInterval(update, 10000);
+  </script>
+</html>

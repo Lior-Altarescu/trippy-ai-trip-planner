@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="620" viewBox="0 0 1440 620" fill="none" stroke="#5799c8" stroke-opacity=".105">
+  <defs>
+    <path id="wave" d="M0 180C190 180 225 22 457 88S766 310 1000 215 1250 180 1440 180"/>
+    <g id="lines">
+      <use href="#wave"/>
+      <use href="#wave" y="11"/>
+      <use href="#wave" y="24"/>
+      <use href="#wave" y="40"/>
+      <use href="#wave" y="60"/>
+      <use href="#wave" y="85"/>
+      <use href="#wave" y="117"/>
+    </g>
+  </defs>
+  <use href="#lines"/>
+  <use href="#lines" transform="translate(1440 670) scale(-1 -1)"/>
+</svg>

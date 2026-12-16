@@ -1,0 +1,74 @@
+import { apiBase } from "./client";
+const key = "trippy-session";
+const backup = "trippy-guest-backup";
+export const signedIn =
+  JSON.parse(localStorage.getItem(key) ?? "null")?.google === true;
+async function config() {
+  const res = await fetch(apiBase + "/auth/config");
+  if (!res.ok) throw Error("Google sign-in requires hosted Supabase.");
+  return res.json();
+}
+async function auth(settings?: { url: string; publishableKey: string }) {
+  const { url, publishableKey } = settings ?? (await config());
+  const { createClient } = await import("@supabase/supabase-js");
+  return createClient(url, publishableKey, {
+    auth: {
+      flowType: "pkce",
+      storage: sessionStorage,
+      storageKey: "trippy-oauth",
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  }).auth;
+}
+export async function google() {
+  const { url, publishableKey } = await config();
+  const settings = await fetch(url + "/auth/v1/settings", {
+    headers: { apikey: publishableKey },
+  }).catch(() => null);
+  if (!settings?.ok || !(await settings.json()).external?.google)
+    throw Error(
+      "Google sign-in is not enabled yet. Your guest trips are still available.",
+    );
+  const client = await auth({ url, publishableKey });
+  const { error } = await client.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: location.origin + "/" },
+  });
+  if (error) throw Error("Could not start Google sign-in.");
+}
+export async function callback() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get("code");
+  if (!code && !params.has("error")) return;
+  history.replaceState(null, "", "/");
+  if (!code) throw Error("Google sign-in cancelled.");
+  const client = await auth();
+  const { data, error } = await client.exchangeCodeForSession(code);
+  if (error || !data.session)
+    throw Error("Google sign-in failed. Please try again.");
+  const previous = localStorage.getItem(key);
+  if (previous && !signedIn) localStorage.setItem(backup, previous);
+  const { access_token, refresh_token } = data.session;
+  localStorage.setItem(
+    key,
+    JSON.stringify({ access_token, refresh_token, google: true }),
+  );
+  sessionStorage.removeItem("trippy-oauth");
+  location.replace("/");
+}
+export async function logout() {
+  const session = JSON.parse(localStorage.getItem(key) ?? "null");
+  try {
+    const client = await auth();
+    const { error } = await client.setSession(session);
+    if (!error) await client.signOut({ scope: "local" });
+  } finally {
+    sessionStorage.removeItem("trippy-oauth");
+    const guest = localStorage.getItem(backup);
+    if (guest) localStorage.setItem(key, guest);
+    else localStorage.removeItem(key);
+    localStorage.removeItem(backup);
+    location.replace("/");
+  }
+}
