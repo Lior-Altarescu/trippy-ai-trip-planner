@@ -65,3 +65,71 @@ export function monitor(
     });
   };
 }
+
+// Route templates only. Do not send URLs, headers, request bodies or exception messages.
+export function requestMonitor(
+  key = process.env.POSTHOG_PROJECT_KEY,
+  host = process.env.POSTHOG_HOST,
+) {
+  if (!key) return;
+  const client = new PostHog(key, {
+    host: host || "https://us.i.posthog.com",
+    disableGeoip: true,
+    flushAt: 1,
+    logs: {
+      serviceName: "trippy-api",
+      serviceVersion: process.env.RENDER_GIT_COMMIT?.slice(0, 10),
+      environment: process.env.NODE_ENV || "development",
+      flushIntervalMs: 3000,
+      rateCap: { maxLogs: 60, windowMs: 60000 },
+    },
+  });
+  let minute = 0,
+    reported = 0;
+  return {
+    record(
+      method: string,
+      route: string,
+      status: number,
+      elapsed: number,
+      requestId: string,
+    ) {
+      if (
+        method === "OPTIONS" ||
+        route === "/health" ||
+        route === "/telemetry" ||
+        route === "*" ||
+        (route === "/cities" && status < 400)
+      )
+        return;
+      const properties = {
+        method,
+        route,
+        status,
+        duration_ms: Math.round(elapsed),
+        request_id: requestId,
+      };
+      client.captureLog({
+        body: "HTTP " + method + " " + route,
+        level: status >= 500 ? "error" : status >= 400 ? "warn" : "info",
+        attributes: properties,
+      });
+      if (status >= 500) {
+        const now = Math.floor(Date.now() / 60000);
+        if (now !== minute) {
+          minute = now;
+          reported = 0;
+        }
+        if (reported++ < 2)
+          client.captureException(
+            new Error("Trippy API " + status + " " + route),
+            {
+              distinctId: "trippy-backend",
+              properties: { ...properties, $process_person_profile: false },
+            },
+          );
+      }
+    },
+    shutdown: () => client.shutdown(),
+  };
+}

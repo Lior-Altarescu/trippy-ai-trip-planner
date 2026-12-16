@@ -1,10 +1,11 @@
+import { monitoredFetch } from "./telemetry";
 import { apiBase } from "./client";
 const key = "trippy-session";
 const backup = "trippy-guest-backup";
 export const signedIn =
   JSON.parse(localStorage.getItem(key) ?? "null")?.google === true;
 async function config() {
-  const res = await fetch(apiBase + "/auth/config");
+  const res = await monitoredFetch("account", apiBase + "/auth/config");
   if (!res.ok) throw Error("Google sign-in requires hosted Supabase.");
   return res.json();
 }
@@ -23,7 +24,7 @@ async function auth(settings?: { url: string; publishableKey: string }) {
 }
 export async function google() {
   const { url, publishableKey } = await config();
-  const settings = await fetch(url + "/auth/v1/settings", {
+  const settings = await monitoredFetch("account", url + "/auth/v1/settings", {
     headers: { apikey: publishableKey },
   }).catch(() => null);
   if (!settings?.ok || !(await settings.json()).external?.google)

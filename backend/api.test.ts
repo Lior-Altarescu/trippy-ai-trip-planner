@@ -722,3 +722,29 @@ test("model windows separate closed days and midday closures", () => {
   });
   expect(openingWindows("PH off", "2027-01-04", 2)).toBeUndefined();
 });
+
+test("request monitoring records route templates and status without private data", async () => {
+  const entries: unknown[][] = [];
+  const app = api(memory(), sample, "demo", {
+    record: (...args) => {
+      entries.push(args);
+    },
+    shutdown: async () => {},
+  });
+  const login = await app.request("/auth/anonymous", { method: "POST" });
+  const { access_token } = (await login.json()) as { access_token: string };
+  const id = crypto.randomUUID();
+  const response = await app.request("/trips/" + id + "?q=private-note", {
+    headers: { Authorization: "Bearer " + access_token },
+  });
+  expect(response.status).toBe(404);
+  expect(entries[1]).toEqual([
+    "GET",
+    "/trips/:id",
+    404,
+    expect.any(Number),
+    response.headers.get("X-Request-ID"),
+  ]);
+  for (const privateValue of [id, access_token, "private-note"])
+    expect(JSON.stringify(entries)).not.toContain(privateValue);
+});

@@ -1,3 +1,5 @@
+import { routePath } from "hono/route";
+import type { requestMonitor } from "./monitor";
 import { BudgetError } from "./operations";
 import { cors } from "hono/cors";
 import { calendarFile } from "./calendar";
@@ -28,6 +30,7 @@ export function api(
         cancel?: AbortSignal,
       ) => Promise<ReturnType<typeof sample>>),
   mode = generate === sample ? "demo" : "live",
+  telemetry?: ReturnType<typeof requestMonitor>,
 ) {
   // Only the latest preview for a given owned trip/day may be saved.
   // Keep hashes, not a second copy of the user's itinerary.
@@ -46,8 +49,27 @@ export function api(
         allowHeaders: ["Authorization", "Content-Type"],
         allowMethods: ["GET", "POST", "DELETE", "PUT", "PATCH", "OPTIONS"],
         maxAge: 600,
+        exposeHeaders: ["X-Request-ID"],
       }),
     );
+  if (telemetry)
+    app.use("*", async (c, next) => {
+      const start = performance.now(),
+        id = crypto.randomUUID();
+      c.header("X-Request-ID", id);
+      await next();
+      try {
+        telemetry.record(
+          c.req.method,
+          routePath(c, -1),
+          c.res.status,
+          performance.now() - start,
+          id,
+        );
+      } catch {
+        console.warn("Request monitoring unavailable");
+      }
+    });
   app.onError((_, c) =>
     c.json({ error: "Storage or authentication service unavailable" }, 503),
   );

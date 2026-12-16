@@ -12,7 +12,7 @@ Every live OpenRouter attempt emits a structured ai_generation log. To export ev
 
 In PostHog AI Observability, inspect traces for create_trip and update_trip. Group by model and prompt_version, compare failure rate, p95 latency and total cost per validated plan. Filter on $ai_is_error to review provider failures, invalid JSON, schedule conflicts and budget violations. A successful generation means validation passed. Database writes are outside this measurement. Usage and cost are only present when reported by the provider.
 
-The event excludes traveler identifiers, destinations, prompts and responses. Review is limited to operational metadata. Session replay is off. See [manual capture](https://posthog.com/docs/ai-observability/installation/manual-capture) and [pricing](https://posthog.com/pricing).
+The event excludes traveler identifiers, destinations, prompts and responses. Trippy also captures browser events and operational logs as described below. See [manual capture](https://posthog.com/docs/ai-observability/installation/manual-capture) and [pricing](https://posthog.com/pricing).
 
 ## Backend
 
@@ -150,3 +150,13 @@ This guard covers requests made by Trippy through this Supabase project. For pro
 ## Credential checks
 
 Run `pnpm check:secrets` before sharing project files. The production web build and Render build run this check automatically. It scans source and built assets for common credential patterns and known configured values without printing matches. It skips local environment files, dependencies, SQLite and tool state. It cannot inspect Git history, remote logs or external dashboards. Keep the server-only .env outside Git and never put credentials in VITE_ variables. Only VITE_API_ORIGIN belongs on Vercel.
+
+## Browser and API monitoring
+
+The production frontend requests the public PostHog ingestion token from /telemetry. Private API keys remain server-side. Guest and account menus let visitors opt into a masked replay for the current page lifetime. Inputs and text are masked, map and link regions are blocked, and network bodies, headers and console recording are disabled. Do Not Track and Global Privacy Control disable browser monitoring. Browser IDs live in memory and rotate on reload, so counts represent anonymous browser visits rather than unique people.
+
+- Web Analytics receives a pageview for each screen change. Product Analytics captures explicit itinerary actions, not arbitrary clicks or fields.
+- Error Tracking receives sanitized browser exceptions, network failures and server errors. Filter request_failed events by operation and status. A missing status can indicate a network failure. No request ID is available if no response arrived.
+- PostHog Logs receives route templates, method, status, duration and request ID under trippy-api. Successful autocomplete traffic, telemetry configuration, preflight and health checks are excluded. Browser monitoring requires the telemetry endpoint and PostHog to be reachable.
+- The browser limits tracked actions to 120 and error reports to ten per page lifetime. Each backend process caps request logs at 60 per minute and server exceptions at two per minute. These controls reduce volume. The organization's Free billing plan is the billing safeguard.
+- Run `pnpm test:monitoring` locally without VITE_API_ORIGIN. The browser test uses a fake ingestion endpoint and verifies sensitive sample values are excluded.

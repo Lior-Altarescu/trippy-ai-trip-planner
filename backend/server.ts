@@ -1,4 +1,4 @@
-import { monitor } from "./monitor";
+import { monitor, requestMonitor } from "./monitor";
 import { localStore } from "./local";
 import { api } from "./app";
 import { memory, supabase } from "./storage";
@@ -24,6 +24,7 @@ if (!demo && !local && !hosted) {
   )
     throw Error("Render requires FRONTEND_ORIGIN and Supabase caching");
 } else process.env.PLACE_CACHE_PATH ||= ":memory:";
+const telemetry = !demo && !local && !hosted ? requestMonitor() : undefined;
 const app = local
   ? api(localStore(), sample, "local")
   : demo
@@ -42,6 +43,7 @@ const app = local
               monitor(),
             ),
         hosted ? "hosted-sample" : "live",
+        telemetry,
       );
 if (!demo && !local) {
   const publishableKey = required("SUPABASE_PUBLISHABLE_KEY");
@@ -55,6 +57,16 @@ if (!demo && !local) {
   app.get("/auth/config", (c) =>
     c.json({ url: required("SUPABASE_URL"), publishableKey }),
   );
+}
+if (telemetry) {
+  const token = process.env.POSTHOG_PROJECT_KEY;
+  if (token && /^phc_[A-Za-z0-9_-]+$/.test(token))
+    app.get("/telemetry", (c) =>
+      c.json({
+        token,
+        host: process.env.POSTHOG_HOST || "https://us.i.posthog.com",
+      }),
+    );
 }
 const server = Bun.serve({
   hostname:

@@ -1,3 +1,10 @@
+import {
+  allowReplay,
+  monitoringReady,
+  startMonitoring,
+  track,
+  pageView,
+} from "./telemetry";
 import { google, callback, logout, signedIn } from "./account";
 import { StopTools, type Editor } from "./stop-tools";
 import { DayMap, useRoute, links, mapsUrl } from "./day-map";
@@ -6,7 +13,7 @@ import { Fragment } from "react";
 import { Destination } from "./destination";
 import { Voice } from "./voice";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DayPicker, type DateRange } from "react-day-picker";
 import {
@@ -43,7 +50,7 @@ import {
 import "react-day-picker/style.css";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
-import { request } from "./client";
+import { apiBase, request } from "./client";
 import type { Trip } from "../backend/storage";
 import type { Brief } from "../backend/planner";
 
@@ -632,6 +639,15 @@ function App({ authError }: { authError: string }) {
   const [list, setList] = useState<Trip[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [replay, setReplay] = useState(false);
+  const [ready, setReady] = useState(monitoringReady);
+  useEffect(() => {
+    const onReady = () => setReady(true);
+    window.addEventListener("trippy-monitoring-ready", onReady);
+    void startMonitoring(apiBase);
+    return () => window.removeEventListener("trippy-monitoring-ready", onReady);
+  }, []);
+  useEffect(() => pageView(page), [page]);
   const [guest, setGuest] = useState(!!authError);
   const [accountError, setAccountError] = useState(authError);
   function show(p: typeof page, t?: Trip) {
@@ -727,6 +743,22 @@ function App({ authError }: { authError: string }) {
               >
                 {signedIn ? "Sign out" : "Continue with Google"}
               </button>
+              {ready && (
+                <>
+                  <p>Anonymous usage and errors help improve Trippy.</p>
+                  <label className="replayConsent">
+                    <input
+                      type="checkbox"
+                      checked={replay}
+                      onChange={(e) => {
+                        allowReplay(e.target.checked);
+                        setReplay(e.target.checked);
+                      }}
+                    />
+                    Share masked session replay until reload
+                  </label>
+                </>
+              )}
               {accountError && <p role="alert">{accountError}</p>}
               <button onClick={() => setGuest(false)}>Got it</button>
             </aside>
@@ -929,7 +961,13 @@ function Workspace({
         aria-label="Ask Trippy"
         aria-expanded={chat}
         disabled={busy}
-        onClick={() => (chat ? closeChat() : setChat(true))}
+        onClick={() => {
+          if (chat) closeChat();
+          else {
+            track("assistant_opened");
+            setChat(true);
+          }
+        }}
       >
         <Sparkles />
         <span>Ask Trippy</span>
@@ -1003,7 +1041,10 @@ function Workspace({
           <button
             disabled={busy || seed !== undefined}
             aria-pressed={!!filter}
-            onClick={() => setFilter("All")}
+            onClick={() => {
+              track("recommendations_opened");
+              setFilter("All");
+            }}
           >
             Recommended
           </button>
@@ -1014,7 +1055,10 @@ function Workspace({
               key={d.date}
               disabled={busy || seed !== undefined}
               aria-pressed={index === i}
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                track("day_selected");
+                setIndex(i);
+              }}
             >
               <span>Day {i + 1}</span>
               {short(date(d.date))}
@@ -1140,7 +1184,10 @@ function Workspace({
                 route={route}
                 editor={{ trip, busy: busy || seed !== undefined, apply, lock }}
                 selectedStop={selectedStop}
-                focusStop={(i) => mapFocus.current?.(i)}
+                focusStop={(i) => {
+                  track("stop_selected");
+                  mapFocus.current?.(i);
+                }}
                 main
               />
             </article>
@@ -1154,7 +1201,6 @@ function Workspace({
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

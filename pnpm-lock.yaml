@@ -38,6 +38,9 @@ importers:
       pbf:
         specifier: 5.2.1
         version: 5.2.1
+      posthog-js:
+        specifier: ^1.464.1
+        version: 1.464.1(@types/react@19.3.4)(react@19.3.1)
       posthog-node:
         specifier: ^6.10.0
         version: 6.10.0
@@ -564,11 +567,20 @@ packages:
     resolution: {integrity: sha512-x6fFWCeak8aCGfqZfe6CXYt5xVjxe9Os1cIPmVRcToInKLjhJkRVXvJ/L3/1KxFkjDQdbZV/YsuLKqa8t/xKpA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
+  '@posthog/browser-common@0.16.9':
+    resolution: {integrity: sha512-TGN8/NRwGCA1bYBElAbJk+DLOeFSwpzK/edTfOnE8tdgH/yB+6pukHSP2OzyhzRZCEyopU756jYA/rGd1sIfXQ==}
+
   '@posthog/core@1.73.4':
     resolution: {integrity: sha512-1m9ePRLT5iVVUElUEGTTUVtIKrBhoPkQuSt0H9vwLziwT4w4BLk6Rb33gKFg2BzFM7yT1tE6sXBSIZsr6yUK9Q==}
 
+  '@posthog/core@1.73.6':
+    resolution: {integrity: sha512-GFyJdVwoit9nQ++AAejDMfYBn8bBP3ad1rOtsIGZCFwJaAZeJ1ZF19LOALkTd1W9etytlu5UT9NvT/5gvWW9vw==}
+
   '@posthog/types@1.429.1':
     resolution: {integrity: sha512-+LyEf1t7t2y/8XGijKA4Rbt+1AsHXfVShPmabiBiIxQnHdzGy3wk3dB0ex3LPxsG8/B09cnQeVHjKY7hHFimIg==}
+
+  '@posthog/types@1.429.3':
+    resolution: {integrity: sha512-3Zsv3DD4qnoESOfVaPBOmfvtHuQ0cfVsQaQ7kS5FkjW+mzVm3wViKwwM34LXtSXABfOX1676x33RKyKCK3UC5Q==}
 
   '@posthog/warlock@0.2.5':
     resolution: {integrity: sha512-+VQKICgHNGB1EgYSwJIKIkKXMyOpho15HsycQnGF1AreQ/BbI5mfLaLF8fHsY+UZA0/1kvXkL/82QOBpf6TnTw==}
@@ -847,6 +859,9 @@ packages:
 
   '@types/retry@0.12.0':
     resolution: {integrity: sha512-wWKOClTTiizcZhXnPY4wikVAwmdYHp8q6DmC+EJUzAMsycb7HB32Kh9RN4+0gExjmPmZSAQjgURXIGATPegAvA==}
+
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
 
   '@types/tz-lookup@6.1.2':
     resolution: {integrity: sha512-9y31Xf/8FHXrCHjvVjGZLcsayAa6ABNc8bZlk6MPOQLLlr41tICSqW3TRPRIx2nodbzdKs5N7ipHWBrUsWUiAA==}
@@ -1163,6 +1178,9 @@ packages:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
 
+  core-js@3.51.0:
+    resolution: {integrity: sha512-7bDKx/5jm5MxzsXxc93g6Z2+4ZsuT/MddrfRmTDJNAkWsYWHU8EVNEsBiIEWnMAMCHMmRfUEjkuo3jeNBOIHRw==}
+
   cors@2.8.6:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
     engines: {node: '>= 0.10'}
@@ -1225,6 +1243,9 @@ packages:
   diff@8.0.4:
     resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
     engines: {node: '>=0.3.1'}
+
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -1336,6 +1357,9 @@ packages:
   fetch-blob@3.2.0:
     resolution: {integrity: sha512-7yAQpD2UMJzLi1Dqv7qFYnPbaPx7ZfFK6PiIxQ4PfkGPyNyl2Ugx+a/umUonmKqjhM4DnfbMvdX6otXq83soQQ==}
     engines: {node: ^12.20 || >= 14.13}
+
+  fflate@0.4.9:
+    resolution: {integrity: sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw==}
 
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
@@ -1916,6 +1940,17 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
+  posthog-js@1.464.1:
+    resolution: {integrity: sha512-U2sxX8iXd2InfVEBnNzlSLDiexw4mjcF+69J1wvfgc4SWixm4wBL5KZS7Yet35SgYz36GjGg6kxx4rVcAScXAA==}
+    peerDependencies:
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+
   posthog-node@6.10.0:
     resolution: {integrity: sha512-nv7uqNV40UGlNiS+9IJyY1WV0Ip4Nq0gF7Gme2axewZI5La6zZDzCbBkbDiH/wxETpsPEWkERrmsjLanPzD+jw==}
     engines: {node: '>=22.22.0'}
@@ -1929,6 +1964,14 @@ packages:
       '@react-email/render':
         optional: true
       rxjs:
+        optional: true
+
+  preact@10.29.8:
+    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
+    peerDependencies:
+      preact-render-to-string: '>=5'
+    peerDependenciesMeta:
+      preact-render-to-string:
         optional: true
 
   prettier@3.10.3:
@@ -2330,6 +2373,12 @@ packages:
     resolution: {integrity: sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw==}
     engines: {node: '>= 8'}
 
+  web-vitals@6.2.1:
+    resolution: {integrity: sha512-rLcLXA2sx6+9dE88NHFubwTtGxpK4yYBLj6qHPdFoCaLr0cXGb4efOqtKLlm4loGA4OEKHIQKMKzZkKyOh5ctw==}
+
+  web-vitals@6.2.3:
+    resolution: {integrity: sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==}
+
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
     engines: {node: '>= 8'}
@@ -2602,9 +2651,9 @@ snapshots:
     dependencies:
       esbuild: 0.28.2
 
-  '@earendil-works/pi-agent-core@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)':
+  '@earendil-works/pi-agent-core@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)':
     dependencies:
-      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
       typebox: 1.3.27
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -2619,9 +2668,9 @@ snapshots:
       - ws
       - zod
 
-  '@earendil-works/pi-agent-core@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)':
+  '@earendil-works/pi-agent-core@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)':
     dependencies:
-      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)
       typebox: 1.3.27
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -2636,7 +2685,7 @@ snapshots:
       - ws
       - zod
 
-  '@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)':
+  '@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)':
     dependencies:
       '@anthropic-ai/sdk': 0.129.0(zod@3.25.76)
       '@aws-sdk/client-bedrock-runtime': 3.1127.0
@@ -2661,7 +2710,7 @@ snapshots:
       - ws
       - zod
 
-  '@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)':
+  '@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)':
     dependencies:
       '@anthropic-ai/sdk': 0.129.0(zod@3.25.76)
       '@aws-sdk/client-bedrock-runtime': 3.1127.0
@@ -2715,11 +2764,11 @@ snapshots:
     dependencies:
       quickjs-wasi: 3.6.2
 
-  '@earendil-works/pi-coding-agent@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(ws@8.23.2)(zod@3.25.76)':
+  '@earendil-works/pi-coding-agent@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(ws@8.23.2)(zod@3.25.76)':
     dependencies:
       '@earendil-works/chord': 1.1.0
-      '@earendil-works/pi-agent-core': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
-      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-agent-core': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.10.2)(ws@8.23.2)(zod@3.25.76)
       '@earendil-works/pi-codemode': 1.1.0
       '@earendil-works/pi-mcp': 1.1.0
       '@earendil-works/pi-tui': 1.1.0
@@ -2999,11 +3048,27 @@ snapshots:
 
   '@pkgr/core@0.2.10': {}
 
+  '@posthog/browser-common@0.16.9':
+    dependencies:
+      '@posthog/core': 1.73.6
+      '@posthog/types': 1.429.3
+      dompurify: 3.5.1
+      fflate: 0.4.9
+      preact: 10.29.8
+    transitivePeerDependencies:
+      - preact-render-to-string
+
   '@posthog/core@1.73.4':
     dependencies:
       '@posthog/types': 1.429.1
 
+  '@posthog/core@1.73.6':
+    dependencies:
+      '@posthog/types': 1.429.3
+
   '@posthog/types@1.429.1': {}
+
+  '@posthog/types@1.429.3': {}
 
   '@posthog/warlock@0.2.5':
     dependencies:
@@ -3012,10 +3077,10 @@ snapshots:
   '@posthog/wizard@3.5.1(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(@types/react@19.3.4)(ws@8.23.2)':
     dependencies:
       '@earendil-works/chord': 1.1.0
-      '@earendil-works/pi-agent-core': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-agent-core': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76)
       '@earendil-works/pi-ai': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@4.6.7)
       '@earendil-works/pi-codemode': 1.1.0
-      '@earendil-works/pi-coding-agent': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(ws@8.23.2)(zod@3.25.76)
+      '@earendil-works/pi-coding-agent': 1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(ws@8.23.2)(zod@3.25.76)
       '@earendil-works/pi-mcp': 1.1.0
       '@earendil-works/pi-telemetry': 1.1.0
       '@earendil-works/pi-tui': 1.1.0
@@ -3032,7 +3097,7 @@ snapshots:
       minimatch: 10.2.6
       nanostores: 1.5.5
       opn: 5.5.0
-      pi-mcp-adapter: 5.2.0(@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76))(@earendil-works/pi-tui@1.1.0)(typebox@1.1.38)(zod@3.25.76)
+      pi-mcp-adapter: 5.2.0(@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76))(@earendil-works/pi-tui@1.1.0)(typebox@1.1.38)(zod@3.25.76)
       posthog-node: 6.10.0
       react: 19.3.1
       read-cmd-shim: 6.0.0
@@ -3260,6 +3325,9 @@ snapshots:
       csstype: 3.2.4
 
   '@types/retry@0.12.0': {}
+
+  '@types/trusted-types@2.0.7':
+    optional: true
 
   '@types/tz-lookup@6.1.2': {}
 
@@ -3489,6 +3557,8 @@ snapshots:
 
   cookie@1.1.1: {}
 
+  core-js@3.51.0: {}
+
   cors@2.8.6:
     dependencies:
       object-assign: 4.1.1
@@ -3534,6 +3604,10 @@ snapshots:
   detect-libc@2.1.2: {}
 
   diff@8.0.4: {}
+
+  dompurify@3.5.1:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   dunder-proto@1.0.1:
     dependencies:
@@ -3687,6 +3761,8 @@ snapshots:
     dependencies:
       node-domexception: 1.0.0
       web-streams-polyfill: 3.3.3
+
+  fflate@0.4.9: {}
 
   fflate@0.8.4: {}
 
@@ -4159,7 +4235,7 @@ snapshots:
     dependencies:
       protocol-buffers-schema: 3.6.1
 
-  pi-mcp-adapter@5.2.0(@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76))(@earendil-works/pi-tui@1.1.0)(typebox@1.1.38)(zod@3.25.76):
+  pi-mcp-adapter@5.2.0(@earendil-works/pi-ai@1.1.0(@aws-sdk/credential-provider-node@3.973.0)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.6)(undici@8.5.0)(ws@8.23.2)(zod@3.25.76))(@earendil-works/pi-tui@1.1.0)(typebox@1.1.38)(zod@3.25.76):
     dependencies:
       '@earendil-works/pi-tui': 1.1.0
       '@modelcontextprotocol/client': 2.3.1
@@ -4201,9 +4277,28 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
+  posthog-js@1.464.1(@types/react@19.3.4)(react@19.3.1):
+    dependencies:
+      '@posthog/browser-common': 0.16.9
+      '@posthog/core': 1.73.6
+      '@posthog/types': 1.429.3
+      core-js: 3.51.0
+      dompurify: 3.5.1
+      fflate: 0.4.9
+      preact: 10.29.8
+      web-vitals: 6.2.3
+      web-vitals-soft-navs: web-vitals@6.2.1
+    optionalDependencies:
+      '@types/react': 19.3.4
+      react: 19.3.1
+    transitivePeerDependencies:
+      - preact-render-to-string
+
   posthog-node@6.10.0:
     dependencies:
       '@posthog/core': 1.73.4
+
+  preact@10.29.8: {}
 
   prettier@3.10.3: {}
 
@@ -4596,6 +4691,10 @@ snapshots:
       yaml: 2.9.0
 
   web-streams-polyfill@3.3.3: {}
+
+  web-vitals@6.2.1: {}
+
+  web-vitals@6.2.3: {}
 
   which@2.0.2:
     dependencies:

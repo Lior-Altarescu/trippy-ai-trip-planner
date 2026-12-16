@@ -25,6 +25,7 @@
     "build": "vite build frontend && node scripts/check-secrets.mjs",
     "test:e2e": "node e2e/live.mjs",
     "test:editor": "bun e2e/editor.ts",
+    "test:monitoring": "pnpm build && node e2e/monitoring.mjs",
     "test:account": "node e2e/account.mjs",
     "test:dates": "node e2e/dates.mjs"
   },
@@ -39,6 +40,7 @@
     "lucide-react": "^1.92.0",
     "opening_hours": "^3.16.0",
     "pbf": "5.2.1",
+    "posthog-js": "^1.464.1",
     "posthog-node": "^6.10.0",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.3",

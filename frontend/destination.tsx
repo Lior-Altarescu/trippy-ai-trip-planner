@@ -1,3 +1,4 @@
+import { monitoredFetch } from "./telemetry";
 import { apiBase } from "./client";
 import { useEffect, useState } from "react";
 import { MapPin, Check } from "lucide-react";
@@ -25,7 +26,8 @@ export function Destination({ initial }: { initial?: Brief }) {
     setStatus("Looking up cities…");
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(
+        const res = await monitoredFetch(
+          "city_search",
           apiBase + "/cities?q=" + encodeURIComponent(query),
           {
             signal: controller.signal,

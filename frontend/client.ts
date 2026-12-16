@@ -1,3 +1,4 @@
+import { monitoredFetch, track } from "./telemetry";
 export const apiBase =
   import.meta.env.VITE_API_ORIGIN?.replace(/\/$/, "") || "/api";
 const key = "trippy-session";
@@ -7,7 +8,8 @@ type Session = {
   refresh_token?: string;
 };
 async function login(previous?: Session): Promise<Session> {
-  const res = await fetch(
+  const res = await monitoredFetch(
+    "session",
     apiBase + (previous ? "/auth/refresh" : "/auth/anonymous"),
     {
       method: "POST",
@@ -41,15 +43,27 @@ export async function request<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const send = (s: Session) =>
-    fetch(apiBase + "/trips" + path, {
-      method,
-      signal,
-      headers: {
-        Authorization: "Bearer " + s.access_token,
-        "Content-Type": "application/json",
+    monitoredFetch(
+      path.endsWith("/route")
+        ? "route"
+        : path.endsWith("/edit")
+          ? "edit"
+          : path.endsWith("/calendar")
+            ? "calendar"
+            : path.includes("/days/")
+              ? "day"
+              : "trips",
+      apiBase + "/trips" + path,
+      {
+        method,
+        signal,
+        headers: {
+          Authorization: "Bearer " + s.access_token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
   const session =
     JSON.parse(localStorage.getItem(key) || "null") ?? (await login());
   let res = await send(session);
@@ -98,5 +112,15 @@ export async function request<T>(
               ? "Check the dates and destination and try again."
               : "Couldn’t access your trips. Check your connection and try again.",
     );
+  if (method === "POST" && !path) track("trip_created");
+  if (method === "PUT") track("trip_updated");
+  if (method === "DELETE") track("trip_deleted");
+  if (method === "PATCH") track("day_saved");
+  if (method === "POST" && path.includes("/days/")) {
+    if (!path.endsWith("/edit")) track("day_previewed");
+    else if ((data as { action?: string })?.action !== "options")
+      track("stop_edited");
+  }
+  if (path.endsWith("/calendar")) track("calendar_exported");
   return res.status === 204 ? (undefined as T) : res.json();
 }

@@ -1,3 +1,4 @@
+import { track } from "./telemetry";
 import { useEffect, useRef, useState, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -162,6 +163,7 @@ export function DayMap({
         bindLabel();
       });
       marker.on("click", () => {
+        track("stop_selected");
         controls.current?.focus(i);
         document.getElementById("stop-" + i)?.scrollIntoView({
           block: "center",
