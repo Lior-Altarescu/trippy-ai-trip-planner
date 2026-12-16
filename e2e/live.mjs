@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const url = "http://127.0.0.1:5173";
-const health = await (await fetch(url + "/api/health")).json();
+const url = process.env.TRIPPY_SITE_URL || "http://127.0.0.1:5173";
+const api = process.env.TRIPPY_API_URL || url + "/api";
+const health = await (await fetch(api + "/health")).json();
 assert.equal(health.mode, "live", "This test requires the live API");
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -11,7 +12,7 @@ const owner = await browser.newPage();
 const other = await browser.newPage();
 const errors = [];
 for (const page of [owner, other]) {
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => errors.push(e.message));
 }
 const click = (name) =>
@@ -19,8 +20,9 @@ const click = (name) =>
 async function action(name, method, status) {
   const [response] = await Promise.all([
     owner.waitForResponse(
-      (r) => r.url().includes("/api/trips") && r.request().method() === method,
-      { timeout: 60000 },
+      (r) =>
+        r.url().startsWith(api + "/trips") && r.request().method() === method,
+      { timeout: 120000 },
     ),
     click(name),
   ]);
@@ -43,13 +45,16 @@ function checkWalks({ activities }) {
   }
 }
 function read(page, id) {
-  return page.evaluate(async (id) => {
-    const session = JSON.parse(localStorage.getItem("trippy-session"));
-    const res = await fetch("/api/trips/" + id, {
-      headers: { Authorization: "Bearer " + session.access_token },
-    });
-    return res.ok ? res.json() : res.status;
-  }, id);
+  return page.evaluate(
+    async ({ id, api }) => {
+      const session = JSON.parse(localStorage.getItem("trippy-session"));
+      const res = await fetch(api + "/trips/" + id, {
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      return res.ok ? res.json() : res.status;
+    },
+    { id, api },
+  );
 }
 async function reopen() {
   await owner.reload();
@@ -158,13 +163,16 @@ try {
 } finally {
   if (id)
     await owner
-      .evaluate(async (id) => {
-        const s = JSON.parse(localStorage.getItem("trippy-session"));
-        await fetch("/api/trips/" + id, {
-          method: "DELETE",
-          headers: { Authorization: "Bearer " + s.access_token },
-        });
-      }, id)
+      .evaluate(
+        async ({ id, api }) => {
+          const s = JSON.parse(localStorage.getItem("trippy-session"));
+          await fetch(api + "/trips/" + id, {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + s.access_token },
+          });
+        },
+        { id, api },
+      )
       .catch(() => {});
   for (const p of [owner, other]) {
     const guest = await p

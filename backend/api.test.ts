@@ -711,3 +711,14 @@ test("a closed venue gets one retry and cannot be silently accepted", async () =
   await expect(generate(input)).rejects.toThrow("Outside published hours");
   expect(attempts).toBe(2);
 });
+
+import { openingWindows } from "./hours";
+test("model windows separate closed days and midday closures", () => {
+  expect(
+    openingWindows("Mo 09:30-12:00,14:00-18:00; Tu off", "2027-01-04", 2),
+  ).toEqual({
+    "2027-01-04": "09:30-12:00, 14:00-18:00",
+    "2027-01-05": "closed",
+  });
+  expect(openingWindows("PH off", "2027-01-04", 2)).toBeUndefined();
+});
