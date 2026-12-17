@@ -1449,3 +1449,24 @@ fieldset:has(.tripNotes) {
   width: auto;
   flex-shrink: 0;
 }
+
+.guest img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.saveHint {
+  margin: 0 0 18px;
+  font-size: 14px;
+  text-align: center;
+  color: #4e6482;
+}
+.saveHint button {
+  display: inline;
+  font-weight: 650;
+  color: #1956cc;
+}
+.saveHint button:hover {
+  text-decoration: underline;
+}

@@ -4,6 +4,29 @@ const key = "trippy-session";
 const backup = "trippy-guest-backup";
 export const signedIn =
   JSON.parse(localStorage.getItem(key) ?? "null")?.google === true;
+// Display only. The API verifies the bearer token independently.
+export function googlePhoto(): string | undefined {
+  if (!signedIn) return;
+  try {
+    const { access_token } = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const payload = access_token
+      .split(".")[1]
+      .replaceAll("-", "+")
+      .replaceAll("_", "/");
+    const { user_metadata } = JSON.parse(atob(payload));
+    const url = new URL(user_metadata.avatar_url || user_metadata.picture);
+    if (
+      url.protocol === "https:" &&
+      /^lh\d+\.googleusercontent\.com$/.test(url.hostname) &&
+      !url.username &&
+      !url.password &&
+      !url.port
+    )
+      return url.href;
+  } catch {
+    return;
+  }
+}
 async function config() {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

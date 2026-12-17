@@ -5,7 +5,7 @@ import {
   track,
   pageView,
 } from "./telemetry";
-import { google, callback, logout, signedIn } from "./account";
+import { googlePhoto, google, callback, logout, signedIn } from "./account";
 import { StopTools, type Editor } from "./stop-tools";
 import { DayMap, useRoute, links, mapsUrl } from "./day-map";
 import type { Route } from "../backend/places";
@@ -648,6 +648,7 @@ function App({ authError }: { authError: string }) {
     return () => window.removeEventListener("trippy-monitoring-ready", onReady);
   }, []);
   useEffect(() => pageView(page), [page]);
+  const [photo, setPhoto] = useState(googlePhoto);
   const [guest, setGuest] = useState(!!authError);
   const [accountError, setAccountError] = useState(authError);
   function show(p: typeof page, t?: Trip) {
@@ -715,8 +716,17 @@ function App({ authError }: { authError: string }) {
             aria-expanded={guest}
             onClick={() => setGuest(!guest)}
           >
-            <span>
-              <UserRound />
+            <span data-private>
+              {photo ? (
+                <img
+                  src={photo}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={() => setPhoto(undefined)}
+                />
+              ) : (
+                <UserRound />
+              )}
             </span>
             {signedIn ? "Account" : "Sign in"}
             <ChevronDown />
@@ -782,13 +792,23 @@ function App({ authError }: { authError: string }) {
             {page === "plan"
               ? "Let’s find things you’ll love doing."
               : page === "list"
-                ? "Your saved itineraries in this browser."
+                ? signedIn
+                  ? "Your saved trips are available across devices."
+                  : "Guest trips are available in this browser."
                 : page === "edit"
                   ? "Updating replaces all days. Use Replan day for smaller changes."
                   : trip && dates(trip.brief)}
           </p>
         </div>
         <section className={page === "detail" ? "workspace" : ""}>
+          {!signedIn && (page === "plan" || page === "list") && (
+            <p className="saveHint">
+              <button disabled={busy} onClick={() => run(google)}>
+                Sign in with Google
+              </button>{" "}
+              to save new trips across devices.
+            </p>
+          )}
           {planning && (
             <Planner
               key={page}

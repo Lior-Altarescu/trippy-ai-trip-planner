@@ -14,7 +14,12 @@ try {
   const token =
     encode({ alg: "HS256" }) +
     "." +
-    encode({ sub: "test", exp: now + 3600, iat: now }) +
+    encode({
+      user_metadata: { avatar_url: "https://lh3.googleusercontent.com/test" },
+      sub: "test",
+      exp: now + 3600,
+      iat: now,
+    }) +
     ".ZmFrZQ";
   const user = {
     id: "test",
@@ -62,6 +67,12 @@ try {
     if (url.pathname.endsWith("/logout")) return r.fulfill({ status: 204 });
     return r.fulfill({ json: user });
   });
+  await page.route("https://lh3.googleusercontent.com/test", (r) =>
+    r.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"/>',
+    }),
+  );
   await page.goto(origin + "/?error=access_denied#error=access_denied");
   await page.getByText("Google sign-in cancelled.").waitFor();
   assert.equal(page.url(), origin + "/");
@@ -73,6 +84,7 @@ try {
       JSON.stringify({ access_token: "guest" }),
     ),
   );
+  await page.getByText("Sign in with Google", { exact: true }).waitFor();
   await click("Sign in");
   await click("Continue with Google");
   await page.getByText(/not enabled yet/).waitFor();
@@ -80,6 +92,14 @@ try {
   await click("Continue with Google");
   await click("Account");
   assert.ok(challenge);
+  const avatar = page.locator(".guest img");
+  await avatar.waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".guest img")?.naturalWidth > 0,
+  );
+  assert.equal(await page.locator(".saveHint").count(), 0);
+  await avatar.evaluate((img) => img.dispatchEvent(new Event("error")));
+  await page.locator(".guest span svg").waitFor();
   await click("Sign out");
   await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
   assert.equal(
