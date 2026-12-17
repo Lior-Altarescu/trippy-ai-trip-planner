@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import gateway from "../api/[...path]";
+import gateway from "../api/gateway";
 test("gateway verifies Turnstile before forwarding, replaces caller identity and strips private headers", async () => {
   const previous = { ...process.env },
     original = globalThis.fetch;

@@ -14,7 +14,11 @@ export default {
     if (!origin?.startsWith("https://") || !key || key.length < 32)
       return fail(503, "Gateway unavailable");
     const url = new URL(req.url);
-    const path = url.pathname.slice(4);
+    const path =
+      url.pathname === "/api/gateway"
+        ? "/" + (url.searchParams.get("route") || "")
+        : url.pathname.slice(4);
+    url.searchParams.delete("route");
     if (
       !url.pathname.startsWith("/api/") ||
       !/^\/(?:trips(?:\/[a-zA-Z0-9-]+)*|auth\/(?:config|refresh|anonymous)|health|telemetry|cities|rates)$/.test(

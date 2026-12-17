@@ -1,4 +1,5 @@
 {
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api/gateway?route=:path*" }],
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile",
