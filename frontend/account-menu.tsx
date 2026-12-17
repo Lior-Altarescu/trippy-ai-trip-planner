@@ -221,7 +221,7 @@ export function AccountMenu({
               ) : (
                 <div className="guestIntro">
                   <strong>Save your adventures</strong>
-                  <p>Sign in to access new trips on any device.</p>
+                  <p>Access your trips on any device.</p>
                   <button
                     className="googleLogin"
                     disabled={busy || pending}
