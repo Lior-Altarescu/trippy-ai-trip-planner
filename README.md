@@ -1,69 +1,73 @@
-# Trippy · AI trip planner
+[![Trippy — Your AI trip planner](docs/media/banner.svg)](https://trippy-ai-trip-planner.vercel.app/)
 
 [![Tests](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/tests.yml?query=branch%3Amain)
 [![AI evals](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/evals.yml/badge.svg?branch=main&event=push)](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/evals.yml?query=branch%3Amain)
 
-**[Plan a trip ↗](https://trippy-ai-trip-planner.vercel.app/)** · [Model results](#openrouter-benchmark) · [Architecture](docs/architecture.md) · [Run locally](#run-locally-without-api-keys)
+**[Try Trippy ↗](https://trippy-ai-trip-planner.vercel.app/)** · [Architecture](#architecture) · [Model comparison](#openrouter-benchmark) · [Quick start](#run-locally-without-api-keys)
 
-> “Start at the Cluny Museum, stop for coffee, then find a quiet park.”
+> “Keep the museum and coffee, then find a park by the Seine.”
 
-Trippy turns that request into a walkable day. Tap a map pin to find the stop, listen to the itinerary, or ask Trippy to change just the afternoon.
+Build a walking itinerary with AI. Pick a stop, ask for a change and preview the new route before saving.
 
-[![Paris itinerary with three numbered stops, walking directions and an interactive map](docs/paris.jpg)](https://trippy-ai-trip-planner.vercel.app/)
+[![A Paris trip from voice input to a revised walking route and Calendar export](docs/media/demo.gif)](https://trippy-ai-trip-planner.vercel.app/)
 
-| Plan | Explore | Change your mind |
-| --- | --- | --- |
-| Type or dictate a request. Pick interests, meals and pace. | Compare nearby alternatives, see walking times and open Google Maps. | Lock favorites, swap stops or replan a day. Preview before saving. |
+*14-second demo with simulated dictation, AI replies and Calendar access.* [Static view](docs/paris.jpg) · [Mobile view](docs/media/mobile-preview.webp)
 
-Use guest mode, save trips across devices with Google sign-in, or export to Google Calendar.
+## What you can do
 
-## How Trippy plans a day
+| Plan and explore | Personalize and share |
+| --- | --- |
+| ![](docs/media/voice.svg) **Plan by voice**<br>Dictate a request or listen to the day. | ![](docs/media/pace.svg) **Choose your style**<br>Pick interests, meals and pace. |
+| ![](docs/media/map.svg) **Explore the map**<br>Tap pins to highlight stops or open Google Maps. | ![](docs/media/walk.svg) **Walk between stops**<br>See distances and travel time built into the day. |
+| ![](docs/media/ideas.svg) **Discover alternatives**<br>Browse nearby ideas by category. | ![](docs/media/chat.svg) **Ask Trippy**<br>Swap one stop, a day or the whole trip. |
+| ![](docs/media/lock.svg) **Keep favorites**<br>Lock a visit while replanning around it. | ![](docs/media/calendar.svg) **Export to Calendar**<br>Copy stops in the destination’s time zone. |
 
-The model picks places. Trippy verifies their IDs, restores map coordinates and checks known opening hours.
+Plan as a guest or sign in with Google to access saved trips across devices.
 
-[![Six steps from a spoken or typed request through Turnstile, venue retrieval, model selection and validation to a private trip in Supabase](docs/planning-route.svg)](docs/architecture.md)
+## Architecture
 
-**Six minutes short?** Trippy moves a flexible visit without another AI call. Two fixed bookings mean the schedule fails.
+[![React and Leaflet on Vercel connect through Turnstile to a Bun API on Render, backed by OpenStreetMap data, OpenRouter and Supabase. PostHog tracks usage.](docs/media/architecture.svg)](docs/architecture.md)
 
-[![A six-minute walk fits by moving the first visit to 09:54 or the second to 11:06](docs/walking-time.svg)](docs/planning-walkthrough.md)
+[Database schema](docs/architecture.md#database-design) · [Security flow](docs/architecture.md#cloudflare-and-api-security) · [AI monitoring](docs/development.md#ai-monitoring)
 
-[Trace the decision in code](docs/planning-walkthrough.md) · [See the database schema](docs/architecture.md#database-design) · [Follow the security checks](docs/architecture.md#cloudflare-and-api-security)
+## How the AI plans a day
+
+![Rank mapped places, generate a shortlist-based plan, check hours and walking gaps, then save. Eligible conflicts get one retry.](docs/media/ai-pipeline.svg)
+
+The model selects numbered places. Trippy restores their coordinates and checks known opening hours. If a visit ends at 11:00 and the next stop is six minutes away, a flexible booking can move to **11:06** without another model call.
+
+[Follow a real test case →](docs/planning-walkthrough.md)
 
 ## OpenRouter benchmark
 
-**20 live requests · 4 models · 1 Paris shortlist.** GPT-4.1 Nano and GLM matched 4 of 5 requests each. Nano cost less per reply. Gemini was fastest at 1.79 seconds median.
+**Four models, five Paris requests each.** GPT-4.1 Nano and GLM tied on full matches. Nano cost less per reply. Gemini responded fastest.
 
-<details>
-<summary>Compare quality, latency and cost</summary>
+[![Nano and GLM matched four requests each, Gemini three and Qwen none. See the report for costs and latency.](docs/media/benchmarks.svg)](docs/model-comparison.md)
 
-| OpenRouter model | Valid plans | Full matches | Median latency | Mean cost per reply |
-| --- | ---: | ---: | ---: | ---: |
-| `z-ai/glm-5.3-flash` | 4/5 | 4/5 | 6.56 s | $0.000721 |
-| `qwen/qwen3.8-flash` | 0/5 | 0/5 | 40.66 s | $0.002260 |
-| `google/gemini-2.5-flash-lite` | 3/5 | 3/5 | 1.79 s | $0.000383 |
-| `openai/gpt-4.1-nano` | 5/5 | 4/5 | 2.12 s | $0.000312 |
+A full match meets the schedule, stop order and timing requirements. [Scoring and failure cases](docs/model-comparison.md) · [All 20 attempts](benchmarks/2026-12-17.json)
 
-Latency and cost cover returned replies, including invalid ones. Qwen timed out on four of five attempts, so its figures describe one reply. All other models returned five replies each.
+## Reliability and security
 
-A full match requires a valid schedule, the requested stops in order, and the specified time or place constraints. [Scoring and failure examples](docs/model-comparison.md) · [Raw results](benchmarks/2026-12-17.json)
+- **On push** · GitHub Actions runs [31 tests](.github/workflows/tests.yml), Playwright and [29 offline evaluation metrics](docs/evaluations.md).
+- **During an outage test** · [6/6 landmarks](docs/evaluations.md#two-outage-scenarios) recovered without Photon, then 6/6 from cache after a restart.
+- **In production** · Cloudflare Turnstile screens guest signup and planning. Postgres isolates trips and enforces a $10 daily AI budget.
 
-</details>
+## Tech stack
 
-## Under the hood
+[![React, Vite, Leaflet, TypeScript, Bun, Hono, OpenRouter, Zod, OpenStreetMap, Supabase, PostgreSQL, PostHog, Vercel, Render, Cloudflare, pnpm, GitHub Actions and Google Calendar](docs/media/tech-stack.svg)](docs/architecture.md#technology-choices)
 
-- **React, Vite and Leaflet** keep the timeline and map in sync. **TypeScript, Bun and Hono** run the planner.
-- **Postgres** enforces a $10 daily AI budget. **PostHog** tracks latency, tokens and cost across **Vercel and Render**.
-- **GitHub Actions** runs Playwright and [29 offline metrics](docs/evaluations.md) on push. A separate outage test recovered [6/6 landmarks](docs/evaluations.md#two-outage-scenarios) with Photon disabled.
+[Why these tools?](docs/architecture.md#technology-choices) · [Browser tests](e2e/) · [Icon source](https://simpleicons.org/)
 
 ## Run locally without API keys
 
+Install Bun, Node.js 24 and pnpm 10. Start the sample API from the repository root.
+
 ```sh
 pnpm install --frozen-lockfile
-pnpm demo  # Sample API
-pnpm web   # In a second terminal
+pnpm demo
 ```
 
-Open [localhost:5173](http://127.0.0.1:5173/).
+Run `pnpm web` in a second terminal and open [localhost:5173](http://127.0.0.1:5173/).
 
 [Setup](docs/quickstart.md) · [API](docs/api.md) · [Development](docs/development.md) · [Deployment](docs/deployment.md) · [Troubleshooting](docs/troubleshooting.md)
 

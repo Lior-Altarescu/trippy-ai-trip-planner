@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="183" viewBox="0 0 960 183" role="img" aria-label="Rank real places, generate IDs, validate and save. Selected conflicts allow one correction.">
+<rect width="960" height="183" rx="20" fill="#f2f7ff"/>
+<g font-family="Arial,sans-serif" fill="#102c53">
+<path d="M97 68H863" stroke="#7cb3fe" stroke-width="5"/><circle cx="96" cy="68" r="24" fill="#245fed"/><text x="96" y="75" font-size="21" font-weight="700" fill="white" text-anchor="middle">1</text>
+<text x="96" y="128" font-size="24" font-weight="700" fill="#102c53" text-anchor="middle">Retrieve</text>
+<text x="96" y="157" font-size="19" font-weight="400" fill="#395979" text-anchor="middle">Mapped places</text>
+<circle cx="288" cy="68" r="24" fill="#245fed"/><text x="288" y="75" font-size="21" font-weight="700" fill="white" text-anchor="middle">2</text>
+<text x="288" y="128" font-size="24" font-weight="700" fill="#102c53" text-anchor="middle">Rank</text>
+<text x="288" y="157" font-size="19" font-weight="400" fill="#395979" text-anchor="middle">Fit + distance</text>
+<circle cx="480" cy="68" r="24" fill="#245fed"/><text x="480" y="75" font-size="21" font-weight="700" fill="white" text-anchor="middle">3</text>
+<text x="480" y="128" font-size="24" font-weight="700" fill="#102c53" text-anchor="middle">Generate</text>
+<text x="480" y="157" font-size="19" font-weight="400" fill="#395979" text-anchor="middle">Candidate IDs</text>
+<circle cx="672" cy="68" r="24" fill="#245fed"/><text x="672" y="75" font-size="21" font-weight="700" fill="white" text-anchor="middle">4</text>
+<text x="672" y="128" font-size="24" font-weight="700" fill="#102c53" text-anchor="middle">Validate</text>
+<text x="672" y="157" font-size="19" font-weight="400" fill="#395979" text-anchor="middle">Hours + walks</text>
+<circle cx="864" cy="68" r="24" fill="#087b68"/><text x="864" y="75" font-size="21" font-weight="700" fill="white" text-anchor="middle">5</text>
+<text x="864" y="128" font-size="24" font-weight="700" fill="#102c53" text-anchor="middle">Save</text>
+<text x="864" y="157" font-size="19" font-weight="400" fill="#395979" text-anchor="middle">Private trip</text>
+<path d="M672 39V23Q672 11 660 11H492Q480 11 480 23V33" stroke="#b55314" stroke-width="3" fill="none"/><path d="M473 30l7 10 7-10z" fill="#b55314"/><text x="576" y="35" font-size="17" font-weight="700" fill="#a64612" text-anchor="middle">1 retry</text>
+
+</g></svg>

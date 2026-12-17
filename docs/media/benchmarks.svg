@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="324" viewBox="0 0 960 324" role="img" aria-label="Full request matches, median response time and mean cost per returned reply">
+<rect width="960" height="324" rx="20" fill="#f2f7ff"/><g font-family="Arial,sans-serif">
+<text x="26" y="40" font-size="18" fill="#416183" font-weight="600">Model</text>
+<text x="294" y="40" font-size="18" fill="#416183" font-weight="600">Full matches</text>
+<text x="537" y="40" font-size="18" fill="#416183" font-weight="600">Median time</text>
+<text x="743" y="40" font-size="18" fill="#416183" font-weight="600">Mean cost / reply</text>
+<path d="M25 56H935" stroke="#d2dfed"/>
+<text x="26" y="89" font-size="21" fill="#112d52" font-weight="600">GPT-4.1 Nano</text>
+<rect x="295" y="72" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="323" y="72" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="351" y="72" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="379" y="72" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="407" y="72" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<text x="448" y="89" font-size="21" fill="#112d52" font-weight="600">4/5</text>
+<text x="537" y="89" font-size="21" fill="#112d52" font-weight="600">2.12 s</text>
+<text x="743" y="89" font-size="21" fill="#087357" font-weight="600">$0.000312</text>
+<path d="M25 110H935" stroke="#d2dfed"/>
+<text x="26" y="143" font-size="21" fill="#112d52" font-weight="600">GLM 5.3 Flash</text>
+<rect x="295" y="126" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="323" y="126" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="351" y="126" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="379" y="126" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="407" y="126" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<text x="448" y="143" font-size="21" fill="#112d52" font-weight="600">4/5</text>
+<text x="537" y="143" font-size="21" fill="#112d52" font-weight="600">6.56 s</text>
+<text x="743" y="143" font-size="21" fill="#112d52" font-weight="600">$0.000721</text>
+<path d="M25 164H935" stroke="#d2dfed"/>
+<text x="26" y="197" font-size="21" fill="#112d52" font-weight="600">Gemini 2.5 Flash Lite</text>
+<rect x="295" y="180" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="323" y="180" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="351" y="180" width="23" height="17" rx="4" fill="#2463eb"/>
+<rect x="379" y="180" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<rect x="407" y="180" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<text x="448" y="197" font-size="21" fill="#112d52" font-weight="600">3/5</text>
+<text x="537" y="197" font-size="21" fill="#087357" font-weight="600">1.79 s</text>
+<text x="743" y="197" font-size="21" fill="#112d52" font-weight="600">$0.000383</text>
+<path d="M25 218H935" stroke="#d2dfed"/>
+<text x="26" y="251" font-size="21" fill="#112d52" font-weight="600">Qwen 3.8 Flash*</text>
+<rect x="295" y="234" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<rect x="323" y="234" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<rect x="351" y="234" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<rect x="379" y="234" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<rect x="407" y="234" width="23" height="17" rx="4" fill="#d5e1f1"/>
+<text x="448" y="251" font-size="21" fill="#112d52" font-weight="600">0/5</text>
+<text x="537" y="251" font-size="21" fill="#112d52" font-weight="600">40.66 s</text>
+<text x="743" y="251" font-size="21" fill="#112d52" font-weight="600">$0.002260</text>
+<text x="26" y="300" font-size="18" fill="#485c78" font-weight="400">* Qwen timed out on 4 of 5 requests. Its time and cost reflect one reply.</text>
+</g></svg>

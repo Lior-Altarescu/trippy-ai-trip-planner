@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 216" width="1000" height="216" role="img" aria-label="Trippy — AI trip planner">
+ <defs>
+  <linearGradient id="sky"><stop stop-color="#e9f5ff"/><stop offset="1" stop-color="#9bdafd"/></linearGradient>
+  <clipPath id="edges"><rect width="1000" height="216" rx="20"/></clipPath>
+  <g id="house"><path fill="#fff1d6" d="M0 0h39v54H0z"/><path fill="#d56645" d="M-3 0l19-12h12L42 0z"/><path fill="#13567a" d="M6 7h6v10H6zm17 0h6v10h-6zM6 25h6v10H6zm17 0h6v10h-6z"/></g>
+ </defs>
+ <g clip-path="url(#edges)">
+  <rect width="1000" height="216" fill="url(#sky)"/>
+  <circle cx="807" cy="94" r="60" fill="#fff2c5"/>
+  <path fill="#fff" opacity=".76" d="M554 86q6-12 24-10 16-34 42-7 19-4 33 17zm365-40q18-20 34-13 23-24 50 13z"/>
+  <path fill="#77b7d8" d="M442 179l130-40 32 2 55-20 50 9 32-15 80 41 111-45 68 7v98H442z"/>
+  <path fill="#3685b1" d="M581 188l100-41 28 1 42-14 68 30 89-54 92-24v130H581z"/>
+  <path fill="#1089b5" d="M0 214Q220 222 428 186Q500 168 611 170H1000V216H0z"/>
+  <path fill="#34bacc" d="M268 216Q526 162 822 195L1000 216z"/>
+  <path fill="#236864" d="M1000 48Q922 65 875 115L750 179l-40 15 290 13z"/>
+  <path fill="#174f57" d="M1000 109Q944 93 897 143l-71 49-39 24h213z"/>
+  <use href="#house" x="923" y="83"/><use href="#house" x="881" y="114"/><use href="#house" x="839" y="140"/><use href="#house" x="798" y="151"/>
+  <path fill="#ffc378" d="M904 139h52v60h-52zM862 163h42v38h-42z"/><path fill="#bd483a" d="M897 139l22-13h22l20 13zm-40 24 20-11h18l15 11z"/>
+  <path fill="#185779" d="M913 147h8v14h-8zm17 0h8v14h-8zm-17 22h8v14h-8zm17 0h8v14h-8zm-59 2h8v14h-8zm17 0h8v14h-8z"/>
+  <path fill="#0d5c56" d="M748 194l63-6 65 4 67-11 57-39v74H855z"/>
+  <g fill="#104d4d"><ellipse cx="980" cy="121" rx="12" ry="65"/><ellipse cx="960" cy="142" rx="8" ry="47"/><ellipse cx="830" cy="154" rx="6" ry="34"/></g>
+  <path fill="#fff" d="M612 186l21-36v36zm25 0v-27l13 27zm-27 3h44l-8 6h-30z"/>
+  <path stroke="#fff" stroke-width="2" opacity=".8" d="M498 199h69m-9-16h40m73 9h23m-77 11h78m44-2h32m-48 7h25"/>
+  <path d="M341 103C428 112 468 7 521 50S455 122 493 70Q525 20 690 47" stroke="#2460cc" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round" fill="none"/>
+  <path fill="#1755d5" d="M682 40l59-18-30 51-5-24-17-5 39-15-26 16z"/>
+  <g font-family="Arial,sans-serif" fill="#102c53"><text x="47" y="117" font-weight="800" font-size="100" letter-spacing="-6">Trippy</text><text x="53" y="163" font-weight="600" font-size="24">Your AI trip planner</text></g>
+ </g>
+</svg>
