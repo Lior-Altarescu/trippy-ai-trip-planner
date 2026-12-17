@@ -1,0 +1,61 @@
+import { expect, test } from "bun:test";
+import gateway from "../api/[...path]";
+test("gateway verifies Turnstile before forwarding, replaces caller identity and strips private headers", async () => {
+  const previous = { ...process.env },
+    original = globalThis.fetch;
+  const key = crypto.randomUUID();
+  const calls: string[] = [];
+  try {
+    Object.assign(process.env, {
+      VITE_API_ORIGIN: "https://api.example.org",
+      TRIPPY_PROXY_SECRET: key,
+      TURNSTILE_SECRET_KEY: "test",
+      VITE_TURNSTILE_SITE_KEY: "test",
+    });
+    globalThis.fetch = Object.assign(
+      async (url: URL | string | Request, init?: RequestInit) => {
+        calls.push(String(url));
+        if (String(url).startsWith("https://challenges.cloudflare.com/"))
+          return Response.json({
+            success: true,
+            action: "plan",
+            hostname: "app.example.org",
+          });
+        const headers = new Headers(init?.headers);
+        expect(headers.get("X-Trippy-Proxy")).toBe(key);
+        expect(headers.get("X-Trippy-Guest")).toMatch(/^[a-f0-9]{64}$/);
+        expect(headers.has("x-turnstile-token")).toBe(false);
+        return Response.json({}, { headers: { "X-Trippy-Proxy": key } });
+      },
+      { preconnect: original.preconnect },
+    );
+    const send = (token: string) =>
+      gateway.fetch(
+        new Request("https://app.example.org/api/trips", {
+          method: "POST",
+          headers: {
+            "x-vercel-forwarded-for": "192.0.2.3",
+            "X-Trippy-Guest": "untrusted",
+            "X-Turnstile-Token": token,
+          },
+        }),
+      );
+    expect((await send("")).status).toBe(403);
+    expect(calls.length).toBe(0);
+    const response = await send("test");
+    expect(calls.length).toBe(2);
+    expect(response.headers.has("X-Trippy-Proxy")).toBe(false);
+    expect(response.status).toBe(200);
+  } finally {
+    globalThis.fetch = original;
+    for (const name of [
+      "VITE_API_ORIGIN",
+      "TRIPPY_PROXY_SECRET",
+      "TURNSTILE_SECRET_KEY",
+      "VITE_TURNSTILE_SITE_KEY",
+    ]) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});

@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+export const aiSubject = new AsyncLocalStorage<string>();
 // Only server-owned cache and accounting operations use this credential.
 // User trips always go through storage.ts with the caller's JWT.
 export async function operations<T>(path: string, data?: object): Promise<T> {
@@ -32,10 +34,23 @@ export async function budgetedRequest(
     completion: "0.30",
     request: "0",
   };
-  const id = await operations<string | null>("rpc/reserve_ai", {}).catch(() => {
+  init.signal?.throwIfAborted();
+  const subject = aiSubject.getStore();
+  if (process.env.RENDER && !subject)
+    throw new BudgetError("Budget check unavailable");
+  const id = await operations<string | null>(
+    subject ? "rpc/reserve_ai_call" : "rpc/reserve_ai",
+    subject ? { p_subject: subject } : {},
+  ).catch(() => {
     throw new BudgetError("Budget check unavailable");
   });
-  if (!id) throw new BudgetError("Daily AI limit reached");
+  if (id === "quota")
+    throw new BudgetError(
+      subject?.startsWith("account:")
+        ? "Account AI limit reached"
+        : "Guest AI limit reached",
+    );
+  if (!id || id === "budget") throw new BudgetError("Daily AI limit reached");
   // Unknown outcomes retain the reservation. Never retry a charge after a ledger failure.
   const response = await send(url, { ...init, body: JSON.stringify(body) });
   const cost = (

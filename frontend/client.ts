@@ -1,6 +1,6 @@
 import { monitoredFetch, track } from "./telemetry";
-export const apiBase =
-  import.meta.env.VITE_API_ORIGIN?.replace(/\/$/, "") || "/api";
+import { verifyPlanner } from "./turnstile";
+export const apiBase = "/api";
 const key = "trippy-session";
 type Session = {
   google?: boolean;
@@ -42,8 +42,12 @@ export async function request<T>(
   data?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const send = (s: Session) =>
-    monitoredFetch(
+  const send = async (s: Session) => {
+    const token =
+      (method === "PUT" || method === "POST") && !path.endsWith("/edit")
+        ? await verifyPlanner(signal)
+        : undefined;
+    return monitoredFetch(
       path.endsWith("/route")
         ? "route"
         : path.endsWith("/edit")
@@ -59,19 +63,33 @@ export async function request<T>(
         signal,
         headers: {
           Authorization: "Bearer " + s.access_token,
+          ...(token ? { "X-Turnstile-Token": token } : {}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
       },
     );
+  };
   const session =
     JSON.parse(localStorage.getItem(key) || "null") ?? (await login());
   let res = await send(session);
   if (res.status === 401) res = await send(await login(session));
-  if (res.status === 429)
+  if (res.status === 403)
+    throw Error("Verification failed. Please reload and try again.");
+  if (res.status === 429) {
+    const code = (await res.json().catch(() => null))?.error;
+    if (code === "Guest AI limit reached")
+      throw Error(
+        "This network has used its 20 guest AI calls today. Sign in with Google or try again after midnight UTC.",
+      );
+    if (code === "Account AI limit reached")
+      throw Error(
+        "You’ve used your 50 AI calls today. Try again after midnight UTC.",
+      );
     throw Error(
       "Trippy has reached its daily AI limit. Try again after midnight UTC. Your saved trips are still available.",
     );
+  }
   if (res.status === 503) {
     const code = (await res.json().catch(() => null))?.error;
     if (code === "Place search unavailable")

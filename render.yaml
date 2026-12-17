@@ -25,3 +25,5 @@ services:
         sync: false
       - key: FRONTEND_ORIGIN
         sync: false
+      - key: TRIPPY_PROXY_SECRET
+        sync: false

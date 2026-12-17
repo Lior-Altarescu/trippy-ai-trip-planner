@@ -1,6 +1,6 @@
 import { routePath } from "hono/route";
 import type { requestMonitor } from "./monitor";
-import { BudgetError } from "./operations";
+import { BudgetError, aiSubject } from "./operations";
 import { cors } from "hono/cors";
 import { calendarFile } from "./calendar";
 import { availability } from "./hours";
@@ -103,7 +103,13 @@ export function api(
     if (tripId && !z.uuid().safeParse(tripId).success) return c.notFound();
     c.set("session", session);
     c.header("Cache-Control", "no-store");
-    await next();
+    const guest = process.env.RENDER
+      ? c.req.header("X-Trippy-Guest")
+      : "0".repeat(64);
+    const subject = session.googleId
+      ? "account:" + session.googleId
+      : "guest:" + guest;
+    await aiSubject.run(subject, next);
   });
   app.get("/trips", async (c) => c.json(await c.get("session").list()));
   app.get("/trips/:id", async (c) => {
@@ -309,7 +315,7 @@ export function api(
         if (e instanceof BudgetError)
           return c.json(
             { error: e.message },
-            e.message === "Daily AI limit reached" ? 429 : 503,
+            e.message.endsWith("AI limit reached") ? 429 : 503,
           );
         if (e instanceof ProviderUnavailable)
           return c.json({ error: "Place search unavailable" }, 503);
@@ -388,7 +394,7 @@ export function api(
       if (e instanceof BudgetError)
         return c.json(
           { error: e.message },
-          e.message === "Daily AI limit reached" ? 429 : 503,
+          e.message.endsWith("AI limit reached") ? 429 : 503,
         );
       if (e instanceof ProviderUnavailable)
         return c.json({ error: "Place search unavailable" }, 503);

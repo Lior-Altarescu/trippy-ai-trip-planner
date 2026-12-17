@@ -8,7 +8,7 @@ const needles = new Set();
 for (const env of [local, process.env]) {
   for (const [name, value] of Object.entries(env)) {
     if (
-      !/^(OPENROUTER_API_KEY|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|POSTHOG_PROJECT_KEY|SUPABASE_ACCESS_TOKEN|DATABASE_URL)$/.test(
+      !/^(TRIPPY_PROXY_SECRET|TURNSTILE_SECRET_KEY|OPENROUTER_API_KEY|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|POSTHOG_PROJECT_KEY|SUPABASE_ACCESS_TOKEN|DATABASE_URL)$/.test(
         name,
       ) ||
       !value ||

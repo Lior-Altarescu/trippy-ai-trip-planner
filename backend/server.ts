@@ -14,6 +14,8 @@ const local = process.argv.includes("--local");
 const hosted = process.argv.includes("--hosted-sample");
 if (!demo && !local && !hosted) {
   required("SUPABASE_SECRET_KEY");
+  if (process.env.RENDER && required("TRIPPY_PROXY_SECRET").length < 32)
+    throw Error("Invalid proxy configuration");
   if (process.env.OPENROUTER_MODEL !== "z-ai/glm-5.3-flash")
     throw Error(
       "Review the daily reservation before changing OPENROUTER_MODEL",
@@ -74,6 +76,13 @@ const server = Bun.serve({
   port: hosted ? 3003 : local ? 3002 : Number(process.env.PORT || 3001),
   idleTimeout: 60,
   fetch(req, server) {
+    if (
+      process.env.RENDER &&
+      new URL(req.url).pathname !== "/health" &&
+      (!process.env.TRIPPY_PROXY_SECRET ||
+        req.headers.get("X-Trippy-Proxy") !== process.env.TRIPPY_PROXY_SECRET)
+    )
+      return new Response("Forbidden", { status: 403 });
     if (
       ["POST", "PUT"].includes(req.method) &&
       /^\/trips(?:\/[^/]+)?$/.test(new URL(req.url).pathname)

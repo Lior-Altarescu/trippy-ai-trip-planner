@@ -68,7 +68,7 @@ To test separate production origins, run the following only against an environme
 
 ```sh
 TRIPPY_SITE_URL=https://your-site.vercel.app \
-TRIPPY_API_URL=https://your-api.onrender.com pnpm test:e2e
+TRIPPY_API_URL=https://your-site.vercel.app/api pnpm test:e2e
 ```
 
 This test normally makes four billable OpenRouter calls. Invalid schedules, repeated stops or meal errors can trigger one additional attempt per generation. It uses two isolated guest sessions, checks saving and reopening, access control, editing, mobile replanning and deletion. It checks the AI's requested start time, so results can vary between runs. It attempts to delete the test trip on failure. The two anonymous Supabase accounts remain until an administrator removes the temporary guest IDs printed at the end.
@@ -144,12 +144,12 @@ This guard covers requests made by Trippy through this Supabase project. For pro
 
 1. Push the project to a private Git repository, excluding .env, SQLite files and local reports. Use the repository root for both hosts. The hosted database needs migrations 001 and 002.
 2. Import render.yaml as a Render Blueprint. Supply the Supabase URL, publishable key, server secret and OpenRouter key using Render's environment settings. Set FRONTEND_ORIGIN to the exact Vercel production origin, for example https://your-project.vercel.app. If the URL is pending, start with https://example.invalid and update it before testing. Leave PLACE_CACHE_PATH unset. Add POSTHOG_PROJECT_KEY and POSTHOG_HOST on Render to enable monitoring. Check /health after deployment.
-3. On Vercel set only VITE_API_ORIGIN to the Render HTTPS origin without /api. Deploy using vercel.json. Add the Vercel origin with trailing slash to Supabase Auth redirects. Use a stable origin for previews. Rebuild if the API URL changes.
+3. On Vercel set VITE_API_ORIGIN to the Render HTTPS origin without /api. Deploy using vercel.json. Add the Vercel origin with trailing slash to Supabase Auth redirects. Use a stable origin for previews. Rebuild if the API URL changes.
 4. Test a cold start, sign-in, private trip isolation, an edit and a replan before inviting testers. The Render free instance can sleep and unsaved previews are process-local. Use a single instance. CORS is not an abuse control. Add rate limits before public access and review provider quotas. The local quality dashboard is excluded from the web build.
 
 ## Credential checks
 
-Run `pnpm check:secrets` before sharing project files. The production web build and Render build run this check automatically. It scans source and built assets for common credential patterns and known configured values without printing matches. It skips local environment files, dependencies, SQLite and tool state. It cannot inspect Git history, remote logs or external dashboards. Keep the server-only .env outside Git and never put credentials in VITE_ variables. Only VITE_API_ORIGIN belongs on Vercel.
+Run `pnpm check:secrets` before sharing project files. The production web build and Render build run this check automatically. It scans source and built assets for common credential patterns and known configured values without printing matches. It skips local environment files, dependencies, SQLite and tool state. It cannot inspect Git history, remote logs or external dashboards. Keep the server-only .env outside Git and never put credentials in VITE_ variables. Keep TRIPPY_PROXY_SECRET and TURNSTILE_SECRET_KEY server-side.
 
 ## Browser and API monitoring
 
@@ -160,3 +160,12 @@ The production frontend requests the public PostHog ingestion token from /teleme
 - PostHog Logs receives route templates, method, status, duration and request ID under trippy-api. Successful autocomplete traffic, telemetry configuration, preflight and health checks are excluded. Browser monitoring requires the telemetry endpoint and PostHog to be reachable.
 - The browser limits tracked actions to 120 and error reports to ten per page lifetime. Each backend process caps request logs at 60 per minute and server exceptions at two per minute. These controls reduce volume. The organization's Free billing plan is the billing safeguard.
 - Run `pnpm test:monitoring` locally without VITE_API_ORIGIN. The browser test uses a fake ingestion endpoint and verifies sensitive sample values are excluded.
+
+
+## Quotas and the production gateway
+
+Apply 003_ai_quotas.sql after 002. Run supabase/tests/ai_quotas.sql in an isolated test transaction. Each outbound OpenRouter attempt (including corrections, five-day batches and replans) reserves one call and part of the global $10 budget. Failures after admission still count. Daily limits reset at midnight UTC. Google accounts get 50 calls per user ID. All other sessions share 20 per public IP, so a shared network can hit the cap together. Only a keyed digest of that IP is stored in the quota table. Old counters are pruned on the next admission.
+
+Set the same randomly generated TRIPPY_PROXY_SECRET (at least 32 random bytes) on Render and Vercel. Deploy Vercel first. The browser calls /api on its own origin. Only /health is public directly on Render. Vercel forwards selected headers and supplies the trusted guest identifier. Opening the Vercel API directly still requires a valid session for trips.
+
+For Turnstile, create a Managed widget for the production frontend hostname. Add VITE_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together in Vercel production and redeploy. When neither is configured, quota enforcement continues without a challenge. Partial configuration blocks generation. The gateway checks the token, hostname and plan action for generation, updates and day previews. The local Vite proxy is development-only.

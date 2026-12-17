@@ -8,6 +8,7 @@ export interface Store {
   ): Promise<{ access_token: string; refresh_token: string } | null>;
   login(): Promise<{ access_token: string; refresh_token?: string }>;
   session(token: string): Promise<null | {
+    googleId?: string;
     list(): Promise<Trip[]>;
     get(id: string): Promise<Trip | null>;
     save(data: Payload, id?: string): Promise<Trip | null>;
@@ -48,6 +49,11 @@ export function supabase(url: string, key: string): Store {
       if (error || !data.user) return null;
       const trips = () => db.from("trips");
       return {
+        googleId:
+          !data.user.is_anonymous &&
+          data.user.app_metadata.provider === "google"
+            ? data.user.id
+            : undefined,
         async list() {
           return (
             await trips()
