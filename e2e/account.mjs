@@ -15,7 +15,7 @@ try {
     encode({ alg: "HS256" }) +
     "." +
     encode({
-      user_metadata: { avatar_url: "https://lh3.googleusercontent.com/test" },
+      user_metadata: {},
       sub: "test",
       exp: now + 3600,
       iat: now,
@@ -26,7 +26,11 @@ try {
     aud: "authenticated",
     role: "authenticated",
     app_metadata: { provider: "google" },
-    user_metadata: {},
+    email: "traveler@example.org",
+    user_metadata: {
+      full_name: "Zoë Park",
+      avatar_url: "https://lh3.googleusercontent.com/test",
+    },
   };
   await page.route("**/api/auth/config", (r) =>
     r.fulfill({
@@ -84,7 +88,6 @@ try {
       JSON.stringify({ access_token: "guest" }),
     ),
   );
-  await page.getByText("Sign in with Google", { exact: true }).waitFor();
   await click("Sign in");
   await click("Continue with Google");
   await page.getByText(/not enabled yet/).waitFor();
@@ -94,12 +97,27 @@ try {
   assert.ok(challenge);
   const avatar = page.locator(".guest img");
   await avatar.waitFor();
+  await page.getByText("Zoë Park").waitFor();
+  await page.getByText("traveler@example.org").waitFor();
+  await click("Preferences");
+  await page.locator(".prefBody select").selectOption("he-IL");
+  await page.locator(".prefTags button").first().click();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".accountPanel").count(), 0);
+  await click("Account");
+  await page.locator("h1").click();
+  assert.equal(await page.locator(".accountPanel").count(), 0);
+  await click("Account");
   await page.waitForFunction(
     () => document.querySelector(".guest img")?.naturalWidth > 0,
   );
   assert.equal(await page.locator(".saveHint").count(), 0);
   await avatar.evaluate((img) => img.dispatchEvent(new Event("error")));
-  await page.locator(".guest span svg").waitFor();
+  await page
+    .locator(".guest img")
+    .evaluate((img) => img.dispatchEvent(new Event("error")));
+  await page.locator(".guest img").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".guest .face").textContent(), "ZP");
   await click("Sign out");
   await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
   assert.equal(

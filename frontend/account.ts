@@ -4,28 +4,58 @@ const key = "trippy-session";
 const backup = "trippy-guest-backup";
 export const signedIn =
   JSON.parse(localStorage.getItem(key) ?? "null")?.google === true;
-// Display only. The API verifies the bearer token independently.
-export function googlePhoto(): string | undefined {
-  if (!signedIn) return;
+// These fields are for display only. The API verifies the bearer token.
+type ProfileData = {
+  sub?: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+};
+function profile(data: ProfileData) {
+  const meta = data.user_metadata ?? {};
+  const string = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const email = string(data.email) || string(meta.email);
+  const name =
+    string(meta.full_name) ||
+    string(meta.name) ||
+    email.split("@")[0] ||
+    "Traveler";
+  let photo = "";
+  for (const candidate of [meta.avatar_url, meta.picture]) {
+    const value = string(candidate);
+    if (/^https:\/\/lh\d+\.googleusercontent\.com\//i.test(value)) {
+      photo = value;
+      break;
+    }
+  }
+  return { name, email, photo, id: data.sub };
+}
+export function sessionProfile() {
   try {
-    const { access_token } = JSON.parse(localStorage.getItem(key) ?? "{}");
-    const payload = access_token
+    const token = JSON.parse(localStorage.getItem(key) ?? "{}").access_token;
+    const payload = token
       .split(".")[1]
       .replaceAll("-", "+")
       .replaceAll("_", "/");
-    const { user_metadata } = JSON.parse(atob(payload));
-    const url = new URL(user_metadata.avatar_url || user_metadata.picture);
-    if (
-      url.protocol === "https:" &&
-      /^lh\d+\.googleusercontent\.com$/.test(url.hostname) &&
-      !url.username &&
-      !url.password &&
-      !url.port
-    )
-      return url.href;
+    return profile(
+      JSON.parse(
+        new TextDecoder().decode(
+          Uint8Array.from(atob(payload), (c) => c.charCodeAt(0)),
+        ),
+      ),
+    );
   } catch {
-    return;
+    return profile({});
   }
+}
+export async function currentProfile() {
+  const { url, publishableKey } = await config();
+  const token = JSON.parse(localStorage.getItem(key) ?? "{}").access_token;
+  const response = await monitoredFetch("account", url + "/auth/v1/user", {
+    headers: { apikey: publishableKey, Authorization: "Bearer " + token },
+  });
+  if (!response.ok) return;
+  const user = await response.json();
+  return profile({ ...user, sub: user.id });
 }
 async function config() {
   const url = import.meta.env.VITE_SUPABASE_URL;

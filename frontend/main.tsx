@@ -1,11 +1,6 @@
-import {
-  allowReplay,
-  monitoringReady,
-  startMonitoring,
-  track,
-  pageView,
-} from "./telemetry";
-import { googlePhoto, google, callback, logout, signedIn } from "./account";
+import { startMonitoring, track, pageView } from "./telemetry";
+import { callback, signedIn } from "./account";
+import { AccountMenu, defaultsForTrips } from "./account-menu";
 import { StopTools, type Editor } from "./stop-tools";
 import { DayMap, useRoute, links, mapsUrl } from "./day-map";
 import type { Route } from "../backend/places";
@@ -21,7 +16,6 @@ import {
   SlidersHorizontal,
   Compass,
   BriefcaseBusiness,
-  UserRound,
   MapPin,
   Footprints,
   CalendarDays,
@@ -122,7 +116,11 @@ function Planner({
       : (initial?.preferences ?? ""),
   );
   const [tags, setTags] = useState(
-    line.startsWith("Interests: ") ? line.slice(11).split(", ") : [],
+    line.startsWith("Interests: ")
+      ? line.slice(11).split(", ")
+      : initial
+        ? []
+        : defaultsForTrips(),
   );
   const [panel, setPanel] = useState("");
   const paceQuestion = "How full should each day feel?";
@@ -639,20 +637,11 @@ function App({ authError }: { authError: string }) {
   const [list, setList] = useState<Trip[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [replay, setReplay] = useState(false);
-  const [ready, setReady] = useState(monitoringReady);
   useEffect(() => {
-    const onReady = () => setReady(true);
-    window.addEventListener("trippy-monitoring-ready", onReady);
     void startMonitoring(apiBase);
-    return () => window.removeEventListener("trippy-monitoring-ready", onReady);
   }, []);
   useEffect(() => pageView(page), [page]);
-  const [photo, setPhoto] = useState(googlePhoto);
-  const [guest, setGuest] = useState(!!authError);
-  const [accountError, setAccountError] = useState(authError);
   function show(p: typeof page, t?: Trip) {
-    setGuest(false);
     setError("");
 
     setTrip(t);
@@ -711,70 +700,12 @@ function App({ authError }: { authError: string }) {
               My trips
             </button>
           </div>
-          <button
-            className="guest"
-            aria-expanded={guest}
-            onClick={() => setGuest(!guest)}
-          >
-            <span data-private>
-              {photo ? (
-                <img
-                  src={photo}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  onError={() => setPhoto(undefined)}
-                />
-              ) : (
-                <UserRound />
-              )}
-            </span>
-            {signedIn ? "Account" : "Sign in"}
-            <ChevronDown />
-          </button>
-          {guest && (
-            <aside>
-              <b>{signedIn ? "Google account" : "Guest session"}</b>
-              <p>
-                {signedIn
-                  ? "Your trips are private to this account."
-                  : "Guest trips stay in this browser and are separate from Google trips. Sign out to return to them."}
-              </p>
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    try {
-                      await (signedIn ? logout() : google());
-                    } catch (e) {
-                      setAccountError((e as Error).message);
-                    }
-                  })
-                }
-              >
-                {signedIn ? "Sign out" : "Continue with Google"}
-              </button>
-              {ready && (
-                <>
-                  <p>Anonymous usage and errors help improve Trippy.</p>
-                  <label className="replayConsent">
-                    <input
-                      type="checkbox"
-                      checked={replay}
-                      onChange={(e) => {
-                        allowReplay(e.target.checked);
-                        setReplay(e.target.checked);
-                      }}
-                    />
-                    Share masked session replay until reload
-                  </label>
-                </>
-              )}
-              {accountError && <p role="alert">{accountError}</p>}
-              <button onClick={() => setGuest(false)}>
-                {signedIn ? "Close" : "Continue as guest"}
-              </button>
-            </aside>
-          )}
+          <AccountMenu
+            busy={busy}
+            saved={saved}
+            authError={authError}
+            interests={interests.map(([name]) => name)}
+          />
         </nav>
       </header>
       <main id="main">
@@ -801,14 +732,6 @@ function App({ authError }: { authError: string }) {
           </p>
         </div>
         <section className={page === "detail" ? "workspace" : ""}>
-          {!signedIn && (page === "plan" || page === "list") && (
-            <p className="saveHint">
-              <button disabled={busy} onClick={() => run(google)}>
-                Sign in with Google
-              </button>{" "}
-              to save new trips across devices.
-            </p>
-          )}
           {planning && (
             <Planner
               key={page}

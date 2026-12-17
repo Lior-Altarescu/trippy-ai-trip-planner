@@ -56,9 +56,11 @@ try {
   });
   await p.goto("http://127.0.0.1:" + server.address().port);
   await p.getByText("Sign in", { exact: true }).click();
+  await p.getByRole("button", { name: "Preferences" }).click();
   const replay = p.locator(".replayConsent input");
   await replay.waitFor();
   assert.equal(await replay.isChecked(), false);
+  await p.getByRole("button", { name: "Preferences" }).click();
   await p.getByText("Continue as guest", { exact: true }).click();
   await p.locator("[name=notes]").fill("private-sentinel-note");
   await p.getByText("My trips", { exact: true }).click();

@@ -103,7 +103,7 @@ nav {
   background: #2463ed;
   border-radius: 4px;
 }
-.guest span {
+.face {
   background: #ecf2ff;
   color: #285fe0;
   display: grid;
@@ -115,17 +115,6 @@ nav {
 .guest > svg,
 .end {
   width: 16px;
-}
-aside {
-  position: absolute;
-  right: 4%;
-  top: 66px;
-  z-index: 2;
-  background: white;
-  padding: 22px;
-  width: 270px;
-  box-shadow: 0 8px 40px #16366625;
-  border-radius: 16px;
 }
 .hero {
   text-align: center;
@@ -349,9 +338,6 @@ article {
 }
 article h3,
 time,
-aside button {
-  color: #235bd1;
-}
 .empty {
   text-align: center;
 }
@@ -1450,23 +1436,170 @@ fieldset:has(.tripNotes) {
   flex-shrink: 0;
 }
 
-.guest img {
-  width: 36px;
-  height: 36px;
+.accountBox {
+  position: relative;
+  z-index: 1100;
+}
+.guest {
+  min-height: 44px;
+  min-width: 44px;
+}
+.guest[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.face {
+  flex: none;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 3px #dce7fd;
+}
+.face img {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
-.saveHint {
-  margin: 0 0 18px;
+.accountPanel {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(308px, 92vw);
+  max-height: calc(100dvh - 88px);
+  overflow: auto;
+  background: white;
+  border: 1px solid #e0e8f4;
+  border-radius: 20px;
+  padding: 8px;
+  box-shadow:
+    0 16px 44px #0e305727,
+    0 3px 9px #1539620a;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px 19px;
+  border-bottom: 1px solid #e7ecf4;
+  margin-bottom: 5px;
+}
+.identity .face {
+  width: 46px;
+  height: 46px;
+  font-size: 17px;
+}
+.identity div {
+  min-width: 0;
+}
+.identity strong,
+.identity small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.identity strong {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.identity small {
+  color: #61738d;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.accountRow {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 13px;
+  min-height: 46px;
+  border-radius: 11px;
+  padding: 0 13px;
   font-size: 14px;
-  text-align: center;
-  color: #4e6482;
 }
-.saveHint button {
-  display: inline;
-  font-weight: 650;
-  color: #1956cc;
+.accountRow svg {
+  color: #546d93;
+  width: 18px;
 }
-.saveHint button:hover {
-  text-decoration: underline;
+.accountRow .end {
+  margin-left: auto;
+}
+.accountRow:hover:not(:disabled),
+.stayGuest:hover {
+  background: #f0f5ff;
+}
+.accountRow.signout {
+  border-top: 1px solid #e7ecf4;
+  margin-top: 5px;
+  border-radius: 0 0 11px 11px;
+  color: #455a78;
+}
+.guestIntro,
+.prefBody {
+  padding: 12px;
+}
+.guestIntro {
+  border-bottom: 1px solid #e7ecf4;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+}
+.guestIntro strong {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.accountPanel p {
+  margin: 5px 0 15px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #526882;
+}
+.accountPanel [role="alert"] {
+  padding: 8px;
+  color: #a03226;
+}
+.googleLogin,
+.stayGuest {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.googleLogin {
+  border: 1px solid #c9d7ed;
+  gap: 10px;
+}
+.googleLogin span {
+  font: bold 21px Arial;
+  color: #2867eb;
+}
+.stayGuest {
+  color: #245cca;
+}
+.prefBody {
+  font-size: 14px;
+  border-top: 1px solid #e7ecf4;
+}
+.prefBody select {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #d4e0f2;
+  border-radius: 10px;
+  margin: 7px 0 17px;
+}
+.prefTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.prefTags button {
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #f0f5ff;
+  font-size: 13px;
+}
+.prefTags button[aria-pressed="true"] {
+  background: #225eda;
+  color: white;
 }

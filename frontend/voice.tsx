@@ -37,7 +37,7 @@ export function Voice({ compact, prompt, onText, disabled }: Props) {
       }
       try {
         mic = new Recognition();
-        mic.lang = "en-US";
+        mic.lang = localStorage.getItem("trippy-dictation") || "en-US";
         mic.onresult = (e) => {
           if (stopped) return;
           const text = e.results[0][0].transcript.trim();
