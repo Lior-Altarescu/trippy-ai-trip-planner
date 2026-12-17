@@ -1,6 +1,6 @@
 # Trippy development and operations
 
-[Choose a development mode](../README.md#development-workflow) · [Database design](../README.md#database-design) · [Security flow](../README.md#cloudflare-and-api-security) · [Evaluation report](evaluations.md) · [Documentation roadmap](documentation-plan.md)
+[Choose a development mode](../README.md#development-workflow) · [Database design](../README.md#database-design) · [Security flow](../README.md#cloudflare-and-api-security) · [Evaluation report](evaluations.md)
 
 ## Web app
 
@@ -51,7 +51,7 @@ Dates are inclusive with no fixed duration limit. End dates must be on or after 
 
 ## Hosted Supabase with sample itineraries
 
-Run `pnpm hosted` with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env. Use port 3003 in the example. This mode creates real hosted users and trips with sample activities. The current hosted database already has migration 001 and anonymous sign-in enabled.
+Run `pnpm hosted` with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env. Use port 3003 in the example. This mode creates real hosted users and trips with sample activities. Enable anonymous sign-in and apply migration 001 before starting this mode.
 
 ## Connect live services
 
@@ -123,7 +123,7 @@ Choose **Ask Trippy → Edit stops**. Select one or more stops and preview repla
 
 For published hours, the API requests OSM object IDs in batches and checks the full visit against opening_hours tags. A known conflict gets one generation retry. Missing data, holidays that require local rules and provider outages are shown as unverified. Ticket inventory and live reservations require confirmation with the venue.
 
-**Google Calendar** adds the saved stops to the chosen Google account’s primary calendar after explicit consent. Enable the Google Calendar API in the Supabase Google OAuth client’s project. Authorization uses a same-tab PKCE redirect through Supabase. Connect and Export confirms the copy before redirecting. On approval the saved trip opens and exports automatically. See [Google verification](google-verification.md) for review steps. Calendar events use destination-local time. The browser requests calendar.events.owned only on connection and keeps the access token in memory for that operation. Repeated imports skip identical event IDs. Changes and deletions do not sync automatically.
+**Google Calendar** adds the saved stops to the chosen Google account’s primary calendar after explicit consent. Enable the Google Calendar API in the Supabase Google OAuth client’s project. Authorization uses a same-tab PKCE redirect through Supabase. Connect and Export confirms the copy before redirecting. On approval the saved trip opens and exports automatically. Calendar events use destination-local time. The browser requests calendar.events.owned only on connection and keeps the access token in memory for that operation. Repeated imports skip identical event IDs. Changes and deletions do not sync automatically.
 
 ## Google sign-in
 

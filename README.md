@@ -151,7 +151,7 @@ The [gateway](api/gateway.ts) checks a different action for signup and planning,
 - **During spikes** — The API limits each IP to 60 requests per minute and five guest signups per hour. Each identity gets five model attempts per minute and one active generation, with five generations total. These short-term limits reset on restart. Operators can pause planning with `AI_DISABLED=true`.
 - **In monitoring** — [Model telemetry](backend/monitor.ts) records latency, candidate counts, token usage, cost and errors. It omits prompts and model replies. See the [privacy policy](https://trippy-ai-trip-planner.vercel.app/privacy.html) for browser analytics and masked replay.
 
-[Gateway and quota setup](docs/development.md#quotas-and-the-production-gateway) · [Google OAuth review](docs/google-verification.md)
+[Gateway and quota setup](docs/development.md#quotas-and-the-production-gateway)
 
 ## Evaluation results
 
