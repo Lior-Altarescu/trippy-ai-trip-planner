@@ -15,8 +15,6 @@ import {
   google,
   logout,
 } from "./account";
-import { allowReplay, monitoringReady } from "./telemetry";
-
 const initial = signedIn ? sessionProfile() : undefined;
 const defaultsKey = "trippy-interests-" + (initial?.id ?? "guest");
 export function defaultsForTrips(): string[] {
@@ -48,8 +46,6 @@ export function AccountMenu({
   const [person, setPerson] = useState(initial);
   const [retried, retry] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState<string>();
-  const [ready, setReady] = useState(monitoringReady);
-  const [replay, setReplay] = useState(false);
   const [tags, setTags] = useState(defaultsForTrips);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -73,12 +69,6 @@ export function AccountMenu({
       active = false;
     };
   }, [retried]);
-  useEffect(() => {
-    const readyNow = () => setReady(true);
-    window.addEventListener("trippy-monitoring-ready", readyNow);
-    return () =>
-      window.removeEventListener("trippy-monitoring-ready", readyNow);
-  }, []);
   function close() {
     setOpen(false);
     setPrefs(false);
@@ -216,22 +206,6 @@ export function AccountMenu({
                     </button>
                   ))}
                 </div>
-                <b>Privacy</b>
-                {ready ? (
-                  <label className="replayConsent">
-                    <input
-                      type="checkbox"
-                      checked={replay}
-                      onChange={(e) => {
-                        allowReplay(e.target.checked);
-                        setReplay(e.target.checked);
-                      }}
-                    />
-                    Share masked session replay until reload
-                  </label>
-                ) : (
-                  <p>Session replay is off.</p>
-                )}
               </div>
             </>
           ) : (

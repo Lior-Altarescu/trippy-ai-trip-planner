@@ -153,7 +153,7 @@ Run `pnpm check:secrets` before sharing project files. The production web build 
 
 ## Browser and API monitoring
 
-The production frontend requests the public PostHog ingestion token from /telemetry. Private API keys remain server-side. Guest and account menus let visitors opt into a masked replay for the current page lifetime. Inputs and text are masked, map and link regions are blocked, and network bodies, headers and console recording are disabled. Do Not Track and Global Privacy Control disable browser monitoring. Browser IDs live in memory and rotate on reload, so counts represent anonymous browser visits rather than unique people.
+The production frontend requests the public PostHog ingestion token from /telemetry. Private API keys remain server-side. Masked replay starts by default when the PostHog project enables recording. Inputs and text are masked, map and link regions are blocked, and network bodies, headers and console recording are disabled. Do Not Track and Global Privacy Control disable browser monitoring. Browser IDs live in memory and rotate on reload, so counts represent anonymous browser visits rather than unique people.
 
 - Web Analytics receives a pageview for each screen change. Product Analytics captures explicit itinerary actions, not arbitrary clicks or fields.
 - Error Tracking receives sanitized browser exceptions, network failures and server errors. Filter request_failed events by operation and status. A missing status can indicate a network failure. No request ID is available if no response arrived.

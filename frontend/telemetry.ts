@@ -117,11 +117,6 @@ export async function monitoredFetch(
     throw error;
   }
 }
-export function allowReplay(enabled: boolean) {
-  if (!client) return;
-  if (enabled) client.startSessionRecording();
-  else client.stopSessionRecording();
-}
 export async function startMonitoring(api: string) {
   if (privacy || !import.meta.env.PROD || loading || client) return;
   loading = true;
@@ -150,7 +145,7 @@ export async function startMonitoring(api: string) {
       capture_exceptions: false,
       capture_performance: false,
       disable_surveys: true,
-      disable_session_recording: true,
+      disable_session_recording: false,
       enable_recording_console_log: false,
       disable_product_tours: true,
       enable_heatmaps: false,
@@ -188,14 +183,10 @@ export async function startMonitoring(api: string) {
     window.addEventListener("unhandledrejection", (e) => {
       if (e.reason?.name !== "AbortError") report("promise");
     });
-    window.dispatchEvent(new Event("trippy-monitoring-ready"));
   } catch {
     /* Ad blockers and offline mode are supported. */
   } finally {
     loading = false;
     for (const fn of pending.splice(0)) send(fn);
   }
-}
-export function monitoringReady() {
-  return !!client;
 }

@@ -45,11 +45,24 @@ try {
     if (url.pathname === "/api/auth/anonymous") return r.abort();
     if (url.hostname === "127.0.0.1") return r.continue();
     if (url.hostname.endsWith("posthog.com")) {
+      if (url.pathname.endsWith("/posthog-recorder.js"))
+        return r.fulfill({
+          path: "node_modules/posthog-js/dist/posthog-recorder.js",
+          contentType: "application/javascript",
+        });
       const bytes = r.request().postDataBuffer();
       if (bytes)
         data.push((bytes[0] === 31 ? gunzipSync(bytes) : bytes).toString());
       return r.fulfill({
-        json: { status: 1, featureFlags: {}, sessionRecording: false },
+        json: {
+          status: 1,
+          featureFlags: {},
+          sessionRecording: {
+            endpoint: "/s/",
+            scriptConfig: { script: "posthog-recorder" },
+            recorderVersion: "v2",
+          },
+        },
       });
     }
     return r.abort();
@@ -57,9 +70,7 @@ try {
   await p.goto("http://127.0.0.1:" + server.address().port);
   await p.getByText("Sign in", { exact: true }).click();
   await p.getByRole("button", { name: "Preferences" }).click();
-  const replay = p.locator(".replayConsent input");
-  await replay.waitFor();
-  assert.equal(await replay.isChecked(), false);
+  assert.equal(await p.locator(".replayConsent input").count(), 0);
   await p.getByRole("button", { name: "Preferences" }).click();
   await p.getByText("Continue as guest", { exact: true }).click();
   await p.locator("[name=notes]").fill("private-sentinel-note");
@@ -70,7 +81,7 @@ try {
       new ErrorEvent("error", { message: "private-sentinel-error" }),
     );
   });
-  await p.waitForTimeout(4800);
+  await p.waitForTimeout(7200);
   const body = data
     .map((v) =>
       v.startsWith("data=")
@@ -78,11 +89,29 @@ try {
         : v,
     )
     .join("\n");
-  for (const name of ["$pageview", "request_failed", "$exception"])
+  for (const name of ["$pageview", "request_failed", "$exception", "$snapshot"])
     assert.ok(body.includes(name), name);
-  assert.doesNotMatch(body, /private-sentinel|\$snapshot|\$autocapture/);
+  assert.doesNotMatch(body, /private-sentinel|\$autocapture/);
+  for (const flag of ["doNotTrack", "globalPrivacyControl"]) {
+    const privatePage = await browser.newPage();
+    await privatePage.addInitScript((name) => {
+      Object.defineProperty(navigator, name, {
+        value: name === "doNotTrack" ? "1" : true,
+      });
+    }, flag);
+    let requests = 0;
+    await privatePage.route("**/telemetry", (r) => {
+      requests++;
+      return r.abort();
+    });
+    await privatePage.goto(p.url());
+    await privatePage.locator("[name=notes]").waitFor();
+    await privatePage.waitForTimeout(200);
+    assert.equal(requests, 0, flag);
+    await privatePage.close();
+  }
   console.log(
-    "Pageviews, failed requests and sanitized exceptions verified with replay disabled",
+    "Pageviews, failed requests and sanitized exceptions verified with masked replay enabled",
   );
 } finally {
   await browser.close();

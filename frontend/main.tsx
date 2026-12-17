@@ -843,6 +843,8 @@ function App({ authError }: { authError: string }) {
           <footer className="travelNotice">
             Trippy is a personal project and may make mistakes. Verify all
             details with official sources and use Trippy at your own risk.
+            <br />
+            Trippy uses masked session recordings to improve the planner.
           </footer>
         </section>
       </main>
