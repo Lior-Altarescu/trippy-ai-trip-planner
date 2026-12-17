@@ -1,0 +1,33 @@
+name: Tests
+on: push
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+      - run: pnpm test
+      - name: Run API and database tests with disposable Supabase
+        run: |
+          pnpm db:start
+          pnpm test:db
+          docker exec -i supabase_db_trippy psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/ai_quotas.sql
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Run browser tests against local fixtures
+        run: |
+          pnpm web --strictPort &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
+          pnpm test:dates
+          pnpm test:account
+          pnpm test:editor
+      - name: Build, scan for secrets and test monitoring
+        run: pnpm test:monitoring

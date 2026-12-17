@@ -1,5 +1,8 @@
 # Trippy · AI trip planner
 
+[![Tests](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/tests.yml?query=branch%3Amain)
+[![AI evals](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/evals.yml/badge.svg?branch=main&event=push)](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/evals.yml?query=branch%3Amain)
+
 [Try Trippy](https://trippy-ai-trip-planner.vercel.app/) · [Run locally](#run-locally-without-api-keys) · [Evaluation results](#evaluation-results) · [Developer guide](docs/development.md)
 
 Trippy turns a destination, dates and a typed or spoken request into a day-by-day walking itinerary. Pick a stop on the map, keep a favorite, or ask Trippy to change one afternoon. Preview the changes before saving or export the trip to Google Calendar.
@@ -166,6 +169,8 @@ The [gateway](api/gateway.ts) checks a different action for signup and planning,
 These results cover specific test cases. The offline suite measures application behavior with controlled inputs. It cannot measure how often a live model recommends a good trip. The live browser test uses real services and can incur AI charges.
 
 ## Development workflow
+
+Every push runs [tests](.github/workflows/tests.yml) and [offline AI evaluations](.github/workflows/evals.yml) on standard GitHub-hosted Linux runners while this repository is public. The badges show the latest push results on `main`. Open an AI evals run for the per-metric report. Tests use a disposable local Supabase stack and simulated Google integrations. Live provider checks and billable OpenRouter tests remain manual.
 
 | Goal | API command | Web command | What runs |
 | --- | --- | --- | --- |
