@@ -168,4 +168,10 @@ Apply 003_ai_quotas.sql after 002. Run supabase/tests/ai_quotas.sql in an isolat
 
 Set the same randomly generated TRIPPY_PROXY_SECRET (at least 32 random bytes) on Render and Vercel. Deploy Vercel first. The browser calls /api on its own origin. Only /health is public directly on Render. Vercel forwards selected headers and supplies the trusted guest identifier. Opening the Vercel API directly still requires a valid session for trips.
 
-For Turnstile, create a Managed widget for the production frontend hostname. Add VITE_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together in Vercel production and redeploy. When neither is configured, quota enforcement continues without a challenge. Partial configuration blocks generation. The gateway checks the token, hostname and plan action for generation, updates and day previews. The local Vite proxy is development-only.
+For Turnstile, create a Managed widget for the production frontend hostname. Add VITE_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together in Vercel production and redeploy. Missing either key blocks guest signup and AI planning. The gateway checks the token and hostname, with separate signup and plan actions. Session renewal and manual edits do not require a new challenge. The local Vite proxy is development-only.
+
+### Abuse controls on the free Render instance
+
+Live requests through the gateway share 60 requests per minute and five anonymous signup attempts per hour per hashed IP. Health checks are exempt. The limits apply to Trippy's API. Supabase Auth has its own limits for direct requests. AI generation allows one active request per Google account or guest network, five overall and five model attempts per minute per identity, including retries. Short windows use bounded process memory and reset on restart. Daily quotas and spending reservations persist in Supabase.
+
+Set AI_DISABLED=true in Render and redeploy to pause planning while keeping saved trips accessible. Remove it or set it to false to resume. PostHog receives api_rate_limited at most once every five minutes per process for backend HTTP 429 responses. Check the production OpenRouter key's independent spending limit in the provider dashboard. Avoid raising an existing lower cap.

@@ -21,7 +21,10 @@ function loadWidget() {
     document.head.append(el);
   }));
 }
-export async function verifyPlanner(signal?: AbortSignal) {
+export async function verifyPlanner(
+  signal?: AbortSignal,
+  action: "plan" | "signup" = "plan",
+) {
   const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   if (!sitekey) return;
   const widget = await loadWidget();
@@ -51,7 +54,7 @@ export async function verifyPlanner(signal?: AbortSignal) {
       cancel.onclick = () => dialog.close();
       id = widget.render(box, {
         sitekey,
-        action: "plan",
+        action,
         size: "compact",
         callback: resolve,
         "error-callback": () =>

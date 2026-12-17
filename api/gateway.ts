@@ -45,11 +45,12 @@ export default {
       ? undefined
       : await req.arrayBuffer();
     if (body && body.byteLength > 16384) return fail(413, "Request too large");
+    const signup = req.method === "POST" && path === "/auth/anonymous";
     if (
-      (secret || site) &&
-      ["POST", "PUT"].includes(req.method) &&
-      path.startsWith("/trips") &&
-      !path.endsWith("/edit")
+      signup ||
+      (["POST", "PUT"].includes(req.method) &&
+        path.startsWith("/trips") &&
+        !path.endsWith("/edit"))
     ) {
       if (!secret || !site) return fail(503, "Verification unavailable");
       const token = req.headers.get("x-turnstile-token");
@@ -68,7 +69,7 @@ export default {
       if (
         !result?.success ||
         result.hostname !== url.hostname ||
-        result.action !== "plan"
+        result.action !== (signup ? "signup" : "plan")
       )
         return fail(403, "Verification failed");
     }

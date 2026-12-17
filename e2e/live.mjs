@@ -142,7 +142,13 @@ try {
   assert.deepEqual(await read(owner, id), edited);
   const proposal = await preview();
   const saved = await action("Save day", "PATCH", 200);
-  assert.deepEqual(saved.plan.itinerary, [proposal, edited.plan.itinerary[1]]);
+  // Route geometry is a preview overlay. Only the itinerary is persisted.
+  const { previewPath, ...proposedDay } = proposal;
+  assert.ok(previewPath == null || Array.isArray(previewPath));
+  assert.deepEqual(saved.plan.itinerary, [
+    proposedDay,
+    edited.plan.itinerary[1],
+  ]);
   assert.ok(saved.plan.recommendations.length);
   assert.ok(
     proposal.activities.every((a) => a.startHour >= 14),

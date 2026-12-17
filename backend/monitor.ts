@@ -84,6 +84,7 @@ export function requestMonitor(
       rateCap: { maxLogs: 60, windowMs: 60000 },
     },
   });
+  let nextLimitReport = 0;
   let minute = 0,
     reported = 0;
   return {
@@ -94,6 +95,15 @@ export function requestMonitor(
       elapsed: number,
       requestId: string,
     ) {
+      // Keep blocked traffic from generating unbounded analytics events.
+      if (status === 429 && Date.now() >= nextLimitReport) {
+        nextLimitReport = Date.now() + 300000;
+        client.capture({
+          distinctId: "trippy-backend",
+          event: "api_rate_limited",
+          properties: { method, route, $process_person_profile: false },
+        });
+      }
       if (
         method === "OPTIONS" ||
         route === "/health" ||

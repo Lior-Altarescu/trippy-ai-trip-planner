@@ -1,3 +1,4 @@
+import { generationSlots, rollingLimit } from "./limits";
 import { routePath } from "hono/route";
 import type { requestMonitor } from "./monitor";
 import { BudgetError, aiSubject } from "./operations";
@@ -73,6 +74,26 @@ export function api(
   app.onError((_, c) =>
     c.json({ error: "Storage or authentication service unavailable" }, 503),
   );
+  const requests = rollingLimit(60, 60000);
+  const registrations = rollingLimit(5, 3600000);
+  const withSlot = generationSlots();
+  if (mode === "live")
+    app.use("*", async (c, next) => {
+      if (c.req.path === "/health") return next();
+      const ip = process.env.RENDER ? c.req.header("X-Trippy-Guest") : "local";
+      if (!ip || (process.env.RENDER && !/^[a-f0-9]{64}$/.test(ip)))
+        return c.json({ error: "Missing client identity" }, 403);
+      const wait =
+        requests(ip) ||
+        (c.req.method === "POST" && c.req.path === "/auth/anonymous"
+          ? registrations(ip)
+          : 0);
+      if (wait) {
+        c.header("Retry-After", String(wait));
+        return c.json({ error: "Too many requests" }, 429);
+      }
+      await next();
+    });
   app.use("*", bodyLimit({ maxSize: 16384 }));
   app.get("/cities", (c) =>
     c.json(searchCities((c.req.query("q") ?? "").slice(0, 120))),
@@ -109,7 +130,18 @@ export function api(
     const subject = session.googleId
       ? "account:" + session.googleId
       : "guest:" + guest;
-    await aiSubject.run(subject, next);
+    const run = () => aiSubject.run(subject, next);
+    const planning =
+      (c.req.method === "POST" || c.req.method === "PUT") &&
+      !c.req.path.endsWith("/edit");
+    if (!planning || mode !== "live") return run();
+    if (process.env.AI_DISABLED === "true")
+      return c.json({ error: "AI planning paused" }, 503);
+    const blocked = await withSlot(subject, run);
+    if (blocked) {
+      c.header("Retry-After", "5");
+      return c.json({ error: blocked }, 429);
+    }
   });
   app.get("/trips", async (c) => c.json(await c.get("session").list()));
   app.get("/trips/:id", async (c) => {
@@ -391,6 +423,10 @@ export function api(
           e.message.startsWith("Outside published hours")
         )
           return c.json({ error: "Outside published hours" }, 422);
+        if (e instanceof BudgetError && e.message === "AI rate limited") {
+          c.header("Retry-After", "60");
+          return c.json({ error: e.message }, 429);
+        }
         if (e instanceof BudgetError)
           return c.json(
             { error: e.message },
@@ -470,6 +506,10 @@ export function api(
     } catch (e) {
       if (e instanceof Error && e.message.startsWith("Outside published hours"))
         return c.json({ error: "Outside published hours" }, 422);
+      if (e instanceof BudgetError && e.message === "AI rate limited") {
+        c.header("Retry-After", "60");
+        return c.json({ error: e.message }, 429);
+      }
       if (e instanceof BudgetError)
         return c.json(
           { error: e.message },

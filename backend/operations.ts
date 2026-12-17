@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { rollingLimit } from "./limits";
+const calls = rollingLimit(5, 60000);
 export const aiSubject = new AsyncLocalStorage<string>();
 // Only server-owned cache and accounting operations use this credential.
 // User trips always go through storage.ts with the caller's JWT.
@@ -38,6 +40,9 @@ export async function budgetedRequest(
   const subject = aiSubject.getStore();
   if (process.env.RENDER && !subject)
     throw new BudgetError("Budget check unavailable");
+  if (process.env.AI_DISABLED === "true")
+    throw new BudgetError("AI planning paused");
+  if (subject && calls(subject)) throw new BudgetError("AI rate limited");
   const id = await operations<string | null>(
     subject ? "rpc/reserve_ai_call" : "rpc/reserve_ai",
     subject ? { p_subject: subject } : {},

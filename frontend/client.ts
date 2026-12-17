@@ -8,17 +8,29 @@ type Session = {
   refresh_token?: string;
 };
 async function login(previous?: Session): Promise<Session> {
+  const verification = previous
+    ? undefined
+    : await verifyPlanner(undefined, "signup");
   const res = await monitoredFetch(
     "session",
     apiBase + (previous ? "/auth/refresh" : "/auth/anonymous"),
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(verification ? { "X-Turnstile-Token": verification } : {}),
+      },
       body: previous
         ? JSON.stringify({ refresh_token: previous.refresh_token })
         : undefined,
     },
   );
+  if (res.status === 429)
+    throw Error(
+      "Too many requests from this network. Retry in " +
+        (res.headers.get("Retry-After") || 60) +
+        " seconds.",
+    );
   if (!res.ok)
     throw Error(
       previous
@@ -78,6 +90,14 @@ export async function request<T>(
     throw Error("Verification failed. Please reload and try again.");
   if (res.status === 429) {
     const code = (await res.json().catch(() => null))?.error;
+    if (code === "Planning already in progress")
+      throw Error("A trip is already being planned. Wait for it to finish.");
+    if (res.headers.has("Retry-After"))
+      throw Error(
+        "Too many requests. Try again in " +
+          res.headers.get("Retry-After") +
+          " seconds.",
+      );
     if (code === "Guest AI limit reached")
       throw Error(
         "This network has used its 20 guest AI calls today. Sign in with Google or try again after midnight UTC.",
@@ -97,6 +117,7 @@ export async function request<T>(
         "Place search is temporarily unavailable. Your trip hasn’t changed. Try again later.",
       );
     if (
+      code === "AI planning paused" ||
       code === "Budget check unavailable" ||
       code === "Unsupported model limits"
     )
@@ -110,7 +131,10 @@ export async function request<T>(
     );
   if (res.status === 422) {
     const data = await res.json().catch(() => null);
-    if(data?.error==="No suitable replacement") throw Error("Couldn’t replace all selected stops. Try fewer stops or a different request.");
+    if (data?.error === "No suitable replacement")
+      throw Error(
+        "Couldn’t replace all selected stops. Try fewer stops or a different request.",
+      );
     if (data?.error === "Unlock kept stops before replacing a trip")
       throw Error("Unlock kept stops before regenerating the full trip.");
     throw Error(

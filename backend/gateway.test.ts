@@ -4,6 +4,7 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
   const previous = { ...process.env },
     original = globalThis.fetch;
   const key = crypto.randomUUID();
+  let action = "plan";
   const calls: string[] = [];
   try {
     Object.assign(process.env, {
@@ -18,7 +19,7 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
         if (String(url).startsWith("https://challenges.cloudflare.com/"))
           return Response.json({
             success: true,
-            action: "plan",
+            action,
             hostname: "app.example.org",
           });
         const headers = new Headers(init?.headers);
@@ -29,9 +30,9 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
       },
       { preconnect: original.preconnect },
     );
-    const send = (token: string) =>
+    const send = (token: string, path = "trips") =>
       gateway.fetch(
-        new Request("https://app.example.org/api/trips", {
+        new Request("https://app.example.org/api/" + path, {
           method: "POST",
           headers: {
             "x-vercel-forwarded-for": "192.0.2.3",
@@ -46,6 +47,16 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
     expect(calls.length).toBe(2);
     expect(response.headers.has("X-Trippy-Proxy")).toBe(false);
     expect(response.status).toBe(200);
+    expect((await send("test", "auth/anonymous")).status).toBe(403);
+    action = "signup";
+    expect((await send("test", "auth/anonymous")).status).toBe(200);
+    expect((await send("test")).status).toBe(403);
+    delete process.env.TURNSTILE_SECRET_KEY;
+    expect((await send("test")).status).toBe(503);
+    delete process.env.VITE_TURNSTILE_SITE_KEY;
+    expect((await send("test")).status).toBe(503);
+    expect((await send("test", "auth/anonymous")).status).toBe(503);
+    expect((await send("", "auth/refresh")).status).toBe(200);
   } finally {
     globalThis.fetch = original;
     for (const name of [
