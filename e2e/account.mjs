@@ -80,7 +80,11 @@ try {
   await page.goto(origin + "/?error=access_denied#error=access_denied");
   await page.getByText("Google sign-in cancelled.").waitFor();
   assert.equal(page.url(), origin + "/");
-  await click("Continue as guest");
+  assert.equal(await page.locator(".accountPanel button").count(), 1);
+  await page.waitForFunction(
+    () => document.querySelector(".googleLogin img")?.naturalWidth > 0,
+  );
+  await page.keyboard.press("Escape");
   await page.goto(origin);
   await page.evaluate(() =>
     localStorage.setItem(
@@ -89,10 +93,10 @@ try {
     ),
   );
   await click("Sign in");
-  await click("Continue with Google");
+  await click("Sign in with Google");
   await page.getByText(/not enabled yet/).waitFor();
   enabled = true;
-  await click("Continue with Google");
+  await click("Sign in with Google");
   await click("Account");
   assert.ok(challenge);
   const avatar = page.locator(".guest img");

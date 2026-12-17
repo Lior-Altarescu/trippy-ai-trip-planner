@@ -47,6 +47,8 @@ export function sessionProfile() {
     return profile({});
   }
 }
+export const dictationKey =
+  "trippy-dictation-" + (signedIn ? sessionProfile().id : "guest");
 export async function currentProfile() {
   const { url, publishableKey } = await config();
   const token = JSON.parse(localStorage.getItem(key) ?? "{}").access_token;

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import {
   sessionProfile,
+  dictationKey,
   currentProfile,
   signedIn,
   google,
@@ -18,6 +19,7 @@ import {
 const initial = signedIn ? sessionProfile() : undefined;
 const defaultsKey = "trippy-interests-" + (initial?.id ?? "guest");
 export function defaultsForTrips(): string[] {
+  if (!signedIn) return [];
   try {
     const values = JSON.parse(localStorage.getItem(defaultsKey) ?? "[]");
     return Array.isArray(values)
@@ -165,11 +167,9 @@ export function AccountMenu({
                 <label>
                   Dictation language
                   <select
-                    defaultValue={
-                      localStorage.getItem("trippy-dictation") || "en-US"
-                    }
+                    defaultValue={localStorage.getItem(dictationKey) || "en-US"}
                     onChange={(e) =>
-                      localStorage.setItem("trippy-dictation", e.target.value)
+                      localStorage.setItem(dictationKey, e.target.value)
                     }
                   >
                     {Object.entries({
@@ -227,10 +227,8 @@ export function AccountMenu({
                     disabled={busy || pending}
                     onClick={authenticate}
                   >
-                    <span aria-hidden="true">G</span>Continue with Google
-                  </button>
-                  <button className="stayGuest" onClick={close}>
-                    Continue as guest
+                    <img src="/google.svg" width="20" height="20" alt="" />
+                    Sign in with Google
                   </button>
                 </div>
               )}
@@ -247,18 +245,20 @@ export function AccountMenu({
                   My trips
                 </button>
               )}
-              <button
-                ref={settings}
-                className="accountRow"
-                onClick={() => {
-                  setPrefs(true);
-                  requestAnimationFrame(() => back.current?.focus());
-                }}
-              >
-                <Settings2 />
-                Preferences
-                <ChevronRight className="end" />
-              </button>
+              {signedIn && (
+                <button
+                  ref={settings}
+                  className="accountRow"
+                  onClick={() => {
+                    setPrefs(true);
+                    requestAnimationFrame(() => back.current?.focus());
+                  }}
+                >
+                  <Settings2 />
+                  Preferences
+                  <ChevronRight className="end" />
+                </button>
+              )}
               {signedIn && (
                 <button
                   className="accountRow signout"

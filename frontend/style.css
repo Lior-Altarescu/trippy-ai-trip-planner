@@ -1511,7 +1511,7 @@ fieldset:has(.tripNotes) {
   margin-left: auto;
 }
 .accountRow:hover:not(:disabled),
-.stayGuest:hover {
+.googleLogin:hover:not(:disabled) {
   background: #f0f5ff;
 }
 .accountRow.signout {
@@ -1523,11 +1523,6 @@ fieldset:has(.tripNotes) {
 .guestIntro,
 .prefBody {
   padding: 12px;
-}
-.guestIntro {
-  border-bottom: 1px solid #e7ecf4;
-  margin-bottom: 4px;
-  padding-bottom: 6px;
 }
 .guestIntro strong {
   font-size: 19px;
@@ -1543,23 +1538,13 @@ fieldset:has(.tripNotes) {
   padding: 8px;
   color: #a03226;
 }
-.googleLogin,
-.stayGuest {
+.googleLogin {
   width: 100%;
   height: 44px;
   border-radius: 12px;
   font-size: 14px;
-}
-.googleLogin {
   border: 1px solid #c9d7ed;
   gap: 10px;
-}
-.googleLogin span {
-  font: bold 21px Arial;
-  color: #2867eb;
-}
-.stayGuest {
-  color: #245cca;
 }
 .prefBody {
   font-size: 14px;

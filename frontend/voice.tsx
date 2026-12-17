@@ -1,5 +1,6 @@
 /// <reference types="dom-speech-recognition" />
 import { useEffect, useRef, useState } from "react";
+import { signedIn, dictationKey } from "./account";
 import { Mic, Volume2, Square } from "lucide-react";
 
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -37,7 +38,7 @@ export function Voice({ compact, prompt, onText, disabled }: Props) {
       }
       try {
         mic = new Recognition();
-        mic.lang = localStorage.getItem("trippy-dictation") || "en-US";
+        mic.lang = (signedIn && localStorage.getItem(dictationKey)) || "en-US";
         mic.onresult = (e) => {
           if (stopped) return;
           const text = e.results[0][0].transcript.trim();

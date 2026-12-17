@@ -15,7 +15,9 @@ const server = createServer((req, res) => {
     return;
   }
   const path = req.url === "/" ? "/index.html" : req.url;
-  if (!/^\/(assets\/[\w.-]+|index.html|coast.png|tide.svg)$/.test(path)) {
+  if (
+    !/^\/(assets\/[\w.-]+|index.html|coast.png|google.svg|tide.svg)$/.test(path)
+  ) {
     res.writeHead(404);
     res.end();
     return;
@@ -28,7 +30,9 @@ const server = createServer((req, res) => {
         ? "text/css"
         : path === "/index.html"
           ? "text/html"
-          : "image/png",
+          : path.endsWith(".svg")
+            ? "image/svg+xml"
+            : "image/png",
   );
   res.end(readFileSync("frontend/dist" + path));
 });
@@ -69,10 +73,8 @@ try {
   });
   await p.goto("http://127.0.0.1:" + server.address().port);
   await p.getByText("Sign in", { exact: true }).click();
-  await p.getByRole("button", { name: "Preferences" }).click();
-  assert.equal(await p.locator(".replayConsent input").count(), 0);
-  await p.getByRole("button", { name: "Preferences" }).click();
-  await p.getByText("Continue as guest", { exact: true }).click();
+  assert.equal(await p.locator(".accountPanel button").count(), 1);
+  await p.keyboard.press("Escape");
   await p.locator("[name=notes]").fill("private-sentinel-note");
   await p.getByText("My trips", { exact: true }).click();
   await p.getByText(/Can’t reach Trippy/).waitFor();
