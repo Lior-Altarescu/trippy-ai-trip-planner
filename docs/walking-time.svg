@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+  <title id="title">Two one-hour visits, six minutes apart</title>
+  <desc id="desc">The original schedule has no travel time. Starting the second visit at 11:06 or the first visit at 09:54 allows a 400 metre walk. Two fixed visits make the plan impossible.</desc>
+  <rect width="1000" height="390" rx="20" fill="#f4f8ff"/>
+  <g font-family="Arial, sans-serif" fill="#102c53">
+    <text x="32" y="43" font-size="24" font-weight="700">Where do the six minutes go?</text>
+    <g font-size="16">
+      <rect x="598" y="28" width="15" height="15" rx="4" fill="#235ee8"/><text x="621" y="42">Fixed</text>
+      <rect x="690" y="28" width="15" height="15" rx="4" fill="#bcd7ff"/><text x="713" y="42">Flexible</text>
+      <rect x="800" y="28" width="15" height="15" rx="4" fill="#f9b74e"/><text x="823" y="42">400 m walk</text>
+    </g>
+    <path d="M216 87V309 M570 87V309 M924 87V309" stroke="#93abcd" stroke-dasharray="4 4"/>
+    <g text-anchor="middle" font-size="16" fill="#475f82"><text x="216" y="80">10:00</text><text x="570" y="80">11:00</text><text x="924" y="80">12:00</text></g>
+    <g font-size="17" font-weight="700"><text x="32" y="131" fill="#ac3846">Rejected</text><text x="32" y="207">Start later</text><text x="32" y="283">Start earlier</text></g>
+    <g fill="#235ee8">
+      <rect x="216" y="101" width="354" height="48" rx="8"/><rect x="570" y="101" width="354" height="48" rx="8"/>
+      <rect x="216" y="177" width="354" height="48" rx="8"/><rect x="570" y="253" width="354" height="48" rx="8"/>
+    </g>
+    <g fill="#bcd7ff"><rect x="605.4" y="177" width="354" height="48" rx="8"/><rect x="180.6" y="253" width="354" height="48" rx="8"/></g>
+    <path fill="#f9b74e" d="M570 177h35.4v48H570z M534.6 253H570v48h-35.4z"/>
+    <circle cx="570" cy="125" r="15" fill="#bd3446" stroke="white" stroke-width="2"/><path d="M564 119l12 12m0-12l-12 12" stroke="white" stroke-width="3"/>
+    <g text-anchor="middle" font-size="19" font-weight="700">
+      <g fill="white"><text x="393" y="132">10:00 – 11:00</text><text x="747" y="132">11:00 – 12:00</text><text x="393" y="208">10:00 – 11:00</text><text x="747" y="284">11:00 – 12:00</text></g>
+      <text x="782" y="208">11:06 – 12:06</text><text x="358" y="284">09:54 – 10:54</text>
+    </g>
+    <text x="32" y="356" font-size="18">Both visits keep their full hour. Only a flexible visit can move.</text>
+  </g>
+</svg>

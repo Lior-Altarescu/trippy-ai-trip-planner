@@ -19,6 +19,14 @@ The engineering challenge is deciding which parts of that request to trust a lan
 | --- | --- | --- | --- |
 | 29 offline metrics passed. Six landmarks recovered through two outage scenarios. | Eight concurrent requests competed for one remaining model reservation. Only one passed. | The gateway checks the hostname and distinguishes guest signup from trip planning. | Four local modes separate UI work, database integration and live AI testing. |
 
+## Inside a replan
+
+A garden visit ends at 11:00. The model schedules a gallery for 11:00, but the route takes six minutes. Trippy moves the gallery to **11:06** if it is flexible. With two fixed bookings, it rejects the schedule.
+
+![Trippy can move either flexible stop to fit a six-minute walk between two one-hour visits.](docs/walking-time.svg)
+
+[Follow the Tel Aviv example from ranked places to a saved map pin →](docs/planning-walkthrough.md) · [See the scripted test](backend/eval.ts)
+
 ## How a request becomes a trip
 
 ```mermaid
