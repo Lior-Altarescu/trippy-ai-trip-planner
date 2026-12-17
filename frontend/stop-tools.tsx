@@ -9,40 +9,14 @@ export type Editor = {
   apply: (t: Trip) => void;
 };
 type Options = Awaited<ReturnType<typeof alternatives>>;
-function stamp(date: string, minutes: number) {
-  return new Date(Date.parse(date) + minutes * 60000)
-    .toISOString()
-    .slice(0, 19)
-    .replace(/[-:]/g, "");
-}
-export function calendar(day: Day, index: number, city: string, zone: string) {
-  const a = day.activities[index],
-    start = a.startHour * 60 + (a.startMinute ?? 0);
-  return (
-    "https://calendar.google.com/calendar/render?" +
-    new URLSearchParams({
-      action: "TEMPLATE",
-      text: a.name,
-      location: a.name + ", " + city,
-      ctz: zone,
-      dates:
-        stamp(day.date, start) +
-        "/" +
-        stamp(day.date, start + a.durationHours * 60),
-      details: a.reason ?? "",
-    })
-  );
-}
 export function StopTools({
   editor,
   day,
   index: i,
-  zone,
 }: {
   editor: Editor;
   day: Day;
   index: number;
-  zone?: string;
 }) {
   const { trip, busy, lock, apply } = editor;
   const [options, setOptions] = useState<Options>();
@@ -87,23 +61,9 @@ export function StopTools({
     !a.meal;
   return (
     <div className="stopTools" onClick={(e) => e.stopPropagation()}>
-      {zone && (
-        <a
-          href={calendar(
-            day,
-            i,
-            trip.brief.cityLabel ?? trip.brief.destination,
-            zone,
-          )}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Google Calendar ↗
-        </a>
-      )}
       {a.place && (
         <details>
-          <summary>{a.locked ? "Kept · Unlock" : "Edit stop"}</summary>
+          <summary>{a.locked ? "Kept · Unlock" : "More actions"}</summary>
           <div className="stopActions">
             <button disabled={busy} onClick={() => edit("keep")}>
               {a.locked ? "Unlock" : "Keep"}
@@ -139,8 +99,7 @@ export function StopTools({
               key={o.place.osm}
               onClick={() => edit("replace", o.place.osm)}
             >
-              {o.name} · {o.category} ·{" "}
-              {o.status === "open" ? "Within hours" : "Hours unknown"}
+              {o.name} · {o.category}
             </button>
           ))}
           {message && <p role="status">{message}</p>}

@@ -840,13 +840,16 @@ fieldset > .voice {
 .links a:hover {
   text-decoration: underline;
 }
-.links .website {
+.links .website,
+.links .mapsLink {
   display: grid;
   place-items: center;
   border-radius: 50%;
   width: 34px;
   height: 34px;
 }
+.links .mapsLink:hover,
+.links .mapsLink:focus-visible,
 .links .website:hover,
 .links .website:focus-visible {
   background: #edf4ff;
@@ -1363,18 +1366,6 @@ fieldset:has(.tripNotes) {
     padding: 6px 3px;
   }
 }
-.hours {
-  display: block;
-  color: #536789;
-  margin: 6px 0;
-}
-.hours[data-hours="closed"] {
-  color: #9c410b;
-  font-weight: 700;
-}
-.hours[data-hours="open"] {
-  color: #096954;
-}
 .stopTools,
 .stopActions {
   display: flex;
@@ -1664,4 +1655,104 @@ fieldset:has(.tripNotes) {
     justify-content: space-between;
     gap: 6px;
   }
+}
+.links .mapsLink {
+  background: #edf4ff;
+}
+.links .mapsLink:hover {
+  background: #dceaff;
+}
+.links .mapsLink svg {
+  width: 18px;
+  height: 18px;
+}
+.calendarConnect {
+  max-width: min(420px, 92vw);
+  padding: 26px;
+}
+.calendarConnect h3 {
+  margin: 0 22px 14px 0;
+  line-height: 1.2;
+}
+.calendarConnect p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.calendarConnect .primary {
+  font-size: 15px;
+  height: 46px;
+  margin-top: 18px;
+}
+.calendarConnect [role="alert"] {
+  color: #9d3728;
+}
+.calendarConnect a {
+  color: #245aca;
+}
+.assistant .suggestions {
+  display: grid;
+  gap: 8px;
+}
+.assistant .suggestions button:not(.primary) {
+  font-size: 14px;
+  padding: 13px;
+}
+.suggestions svg {
+  color: #245aca;
+}
+.pickStop {
+  background: white;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 6px 0;
+}
+.pickStop label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pickStop input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: #2463ed;
+}
+.pickStop:has(input:checked) {
+  box-shadow: inset 0 0 0 1.5px #2463ed;
+}
+.pickStop .stopTools {
+  margin: 0 0 0 27px;
+}
+.pickStop .stopTools summary {
+  font-size: 12px;
+}
+@media (max-width: 520px) {
+  .tools {
+    gap: 12px;
+  }
+  .tools button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .tools button svg {
+    width: 16px;
+  }
+}
+.dayHints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.dayHints button {
+  border: 1px solid #d6e2f9;
+  background: white;
+  padding: 7px 10px;
+  font-size: 13px;
+  border-radius: 20px;
+  color: #2351a2;
 }

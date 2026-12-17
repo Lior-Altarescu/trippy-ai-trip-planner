@@ -117,11 +117,11 @@ The latest preview for an owned trip and day can be saved for 30 minutes. The se
 
 ## Editing a saved itinerary
 
-Expand **Edit stop** on a mapped activity. Keep fixes the venue and start time through day replanning. Unlock kept visits before regenerating the full trip. Move swaps adjacent flexible visits. Remove keeps at least one activity and preserves requested meals. Replace offers up to three options based on nearby stops, category and preferences. The API checks the selected OSM identity again and recalculates walking time before saving. Older trips without mapped venues may need replanning first.
+Choose **Ask Trippy → Edit stops**. Select one or more stops and preview replacements in the itinerary. More actions provides direct edits. Keep fixes the venue and start time through day replanning. Unlock kept visits before regenerating the full trip. Move swaps adjacent flexible visits. Remove keeps at least one activity and preserves requested meals. Replace offers up to three options based on nearby stops, category and preferences. The API checks the selected OSM identity again and recalculates walking time before saving. Older trips without mapped venues may need replanning first.
 
 For published hours, the API requests OSM object IDs in batches and checks the full visit against opening_hours tags. A known conflict gets one generation retry. Missing data, holidays that require local rules and provider outages are shown as unverified. Ticket inventory and live reservations require confirmation with the venue.
 
-**Google Calendar** opens a draft for one stop in the destination time zone. **Export calendar** downloads the full trip as an ICS snapshot with UTC times for import. Re-export after changes. Imported events do not sync automatically.
+**Google Calendar** adds the saved stops to the chosen Google account’s primary calendar after explicit consent. Enable the Google Calendar API, add the frontend origin to the OAuth web client’s authorized JavaScript origins, and set VITE_GOOGLE_CLIENT_ID to the public client ID. Calendar events use destination-local time. The browser requests calendar.events.owned only on connection and keeps the access token in memory for that operation. Repeated imports skip identical event IDs. Changes and deletions do not sync automatically.
 
 ## Google sign-in
 

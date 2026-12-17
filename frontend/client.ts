@@ -110,6 +110,7 @@ export async function request<T>(
     );
   if (res.status === 422) {
     const data = await res.json().catch(() => null);
+    if(data?.error==="No suitable replacement") throw Error("Couldn’t replace all selected stops. Try fewer stops or a different request.");
     if (data?.error === "Unlock kept stops before replacing a trip")
       throw Error("Unlock kept stops before regenerating the full trip.");
     throw Error(
@@ -139,6 +140,6 @@ export async function request<T>(
     else if ((data as { action?: string })?.action !== "options")
       track("stop_edited");
   }
-  if (path.endsWith("/calendar")) track("calendar_exported");
+
   return res.status === 204 ? (undefined as T) : res.json();
 }

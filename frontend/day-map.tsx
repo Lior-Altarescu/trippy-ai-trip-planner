@@ -2,7 +2,7 @@ import { track } from "./telemetry";
 import { useEffect, useRef, useState, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Globe } from "lucide-react";
+import { Globe, MapPin } from "lucide-react";
 import type { Route } from "../backend/places";
 import type { Trip } from "../backend/storage";
 import { request } from "./client";
@@ -54,8 +54,15 @@ export function links(name: string, city: string, website?: string) {
   const title = name.trim().split(/\s+/).slice(0, 2).join(" ") + " website";
   return (
     <div className="links">
-      <a target="_blank" rel="noreferrer" href={mapsUrl(name, city)}>
-        Google Maps ↗
+      <a
+        className="mapsLink"
+        title="Google Maps"
+        aria-label={"Open " + name + " in Google Maps"}
+        target="_blank"
+        rel="noreferrer"
+        href={mapsUrl(name, city)}
+      >
+        <MapPin aria-hidden="true" />
       </a>
       <a
         className="website"

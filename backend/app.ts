@@ -2,7 +2,7 @@ import { routePath } from "hono/route";
 import type { requestMonitor } from "./monitor";
 import { BudgetError, aiSubject } from "./operations";
 import { cors } from "hono/cors";
-import { calendarFile } from "./calendar";
+import { calendarEvents } from "./calendar";
 import { availability } from "./hours";
 import { alternatives, zone, rebalance, preserve } from "./visits";
 import {
@@ -118,7 +118,7 @@ export function api(
   });
   app.get("/trips/:id/calendar", async (c) => {
     const trip = await c.get("session").get(c.req.param("id"));
-    return trip ? c.json({ ics: calendarFile(trip) }) : c.notFound();
+    return trip ? c.json({ events: calendarEvents(trip) }) : c.notFound();
   });
   app.get("/trips/:id/days/:date/route", async (c) => {
     const trip = await c.get("session").get(c.req.param("id"));
@@ -126,14 +126,12 @@ export function api(
       (d) => d.date === c.req.param("date"),
     );
     if (!trip || !day) return c.notFound();
-    const [hours, dayRoute, extras] = await Promise.all([
-      availability(day.activities, day.date),
+    const [dayRoute, extras] = await Promise.all([
       route(trip.brief, day.activities),
       locate(trip.brief, trip.plan.recommendations ?? []),
     ]);
     return c.json({
       ...dayRoute,
-      hours,
       timezone: zone(trip),
       detours: extras.places.map((p) => detour(dayRoute.places, p)),
     });
@@ -244,10 +242,34 @@ export function api(
     const body = await c.req.json().catch(() => null);
     if (c.req.method === "POST") {
       const parsed = z
-        .strictObject({ instruction: z.string().trim().min(1).max(400) })
+        .strictObject({
+          instruction: z.string().trim().min(1).max(400),
+          selected: z
+            .array(
+              z.strictObject({
+                index: z.int().min(0).max(7),
+                name: z.string().max(200),
+              }),
+            )
+            .min(1)
+            .max(8)
+            .optional(),
+        })
         .safeParse(body);
       if (!parsed.success)
         return c.json({ error: "Enter a change for this day" }, 400);
+      const selected = parsed.data.selected;
+      const indices = new Set(selected?.map((s) => s.index));
+      if (
+        selected &&
+        (indices.size !== selected.length ||
+          selected.some(
+            (s) =>
+              day.activities[s.index]?.name !== s.name ||
+              day.activities[s.index].locked,
+          ))
+      )
+        return c.json({ error: "Invalid selection" }, 409);
       const other = trip.plan.itinerary
         .filter((d) => d.date !== date)
         .flatMap((d) => d.activities);
@@ -283,12 +305,20 @@ export function api(
                 }),
               ),
               avoidRepeating: other.map((a) => a.name),
+              replaceStops: selected?.map((s) => s.name),
+              replacementInstructions: selected
+                ? "Choose new venues for each selected stop in chronological order. Return at least " +
+                  selected.filter((s) => !day.activities[s.index].meal).length +
+                  " non-meal visits, plus all requested meals. The first non-meal visits will replace the selected non-meal slots in order. Match their times, duration and nearby unselected stops."
+                : undefined,
               requestedChange: parsed.data.instruction,
             }),
           },
           "replan_day",
           {
-            exclude: other.map((a) => a.name),
+            exclude: (selected ? [...other, ...day.activities] : other).map(
+              (a) => a.name,
+            ),
             context: [
               trip.brief.preferences,
               parsed.data.instruction,
@@ -296,11 +326,41 @@ export function api(
             ].join(" "),
           },
         );
-        if (day.activities.some((a) => a.locked)) {
+        if (selected) {
+          const pool = plan.itinerary[0].activities.filter(
+            (a) =>
+              a.place &&
+              ![...day.activities, ...other].some(
+                (old) => old.name === a.name || old.place?.osm === a.place?.osm,
+              ),
+          );
+          const stops = day.activities.slice();
+          for (const i of [...indices].sort((a, b) => a - b)) {
+            const old = stops[i];
+            const j = pool.findIndex(
+              (a) => (a.meal ?? null) === (old.meal ?? null),
+            );
+            if (j < 0) return c.json({ error: "No suitable replacement" }, 422);
+            const [replacement] = pool.splice(j, 1);
+            stops[i] = {
+              ...replacement,
+              startHour: old.startHour,
+              startMinute: old.startMinute,
+              durationHours: old.durationHours,
+            };
+          }
+          try {
+            plan.itinerary[0].activities = await rebalance(stops);
+          } catch {
+            return c.json({ error: "Cannot fit change" }, 422);
+          }
+        } else if (day.activities.some((a) => a.locked)) {
           plan.itinerary[0].activities = await preserve(
             day,
             plan.itinerary[0].activities,
           );
+        }
+        if (selected || day.activities.some((a) => a.locked)) {
           if (
             (await availability(plan.itinerary[0].activities, date)).includes(
               "closed",

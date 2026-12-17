@@ -27,7 +27,7 @@ flowchart LR
 1. **Retrieve.** [Rank nearby venues](backend/place-retriever.ts) by interests, distance and variety. Combine OpenStreetMap identities with a compressed cache that survives restarts.
 2. **Generate.** Send a shortlist with temporary IDs and [known opening windows](backend/hours.ts). The model chooses IDs and explains the fit. The [planner](backend/planner.ts) supplies the original coordinates and rejects invented IDs.
 3. **Validate.** Reserve walking time, preserve fixed stops and check the full visit against known hours. A failed schedule gets one correction attempt before the app rejects it.
-4. **Edit.** [Replace or reorder a stop](backend/visits.ts), compare a proposed day with the saved plan, or export a calendar. Supabase row-level security isolates trips by owner.
+4. **Edit.** [Replace or reorder a stop](backend/visits.ts), compare a proposed day with the saved plan, or add the itinerary to Google Calendar. Supabase row-level security isolates trips by owner.
 
 ## Verification
 

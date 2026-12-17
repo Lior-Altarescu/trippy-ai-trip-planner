@@ -35,21 +35,32 @@ const venues = [
 const plan = validate(brief, {
   days: [
     {
-      activities: venues
-        .slice(0, 3)
-        .map((a, i) => ({
-          ...a,
-          startHour: 9 + 3 * i,
-          durationHours: 1,
-          costCents: 0,
-          meal: null,
-        })),
+      activities: venues.slice(0, 3).map((a, i) => ({
+        ...a,
+        startHour: 9 + 3 * i,
+        durationHours: 1,
+        costCents: 0,
+        meal: null,
+      })),
     },
   ],
   recommendations: venues.slice(3),
 });
 const trip = (await session.save({ plan, brief }))!;
-const app = api(db, () => plan);
+const app = api(db, async (_brief, operation) =>
+  operation === "replan_day"
+    ? validate(brief, {
+        days: [
+          {
+            activities: plan.itinerary[0].activities.map((a, i) => ({
+              ...a,
+              ...venues[i + 3],
+            })),
+          },
+        ],
+      })
+    : plan,
+);
 const network = globalThis.fetch;
 globalThis.fetch = Object.assign(
   async () => new Response(null, { status: 503 }),
@@ -75,31 +86,69 @@ try {
       url: server.url.origin + new URL(r.request().url()).pathname.slice(4),
     }),
   );
+  await page.route("**/google-calendar.tsx*", async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({
+      response: res,
+      body: (await res.text()).replaceAll(
+        "import.meta.env.VITE_GOOGLE_CLIENT_ID",
+        '"test-client"',
+      ),
+    });
+  });
   await page.goto("http://127.0.0.1:5173/");
   await page.getByText("My trips").click();
   await page.locator("button.row").click();
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByText("Export calendar").click(),
-  ]);
-  const ics = await Bun.file(await download.path()).text();
-  assert.equal(ics.split("BEGIN:VEVENT").length, 4);
-  assert.ok(ics.includes("DTSTART:20270620T070000Z"));
-  const row = page.locator("#stop-0");
-  const calendar = new URL(
-    (await row.locator('a[href*="calendar.google"]').getAttribute("href"))!,
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const inserted: { start: { timeZone: string; dateTime: string } }[] = [];
+  await page.route("https://accounts.google.com/gsi/client", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: 'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:"mock"})})}}}',
+    }),
   );
-  assert.equal(calendar.searchParams.get("ctz"), "Europe/Paris");
+  await page.route(
+    "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+    (r) => {
+      assert.equal(r.request().headers().authorization, "Bearer mock");
+      inserted.push(r.request().postDataJSON());
+      return r.fulfill({ json: {} });
+    },
+  );
+  await click("Google Calendar");
+  await click("Connect and add trip");
+  await page.getByText("Your trip is on Google Calendar").waitFor();
+  assert.equal(inserted.length, 3);
+  assert.equal(inserted[0].start.timeZone, "Europe/Paris");
+  assert.equal(inserted[0].start.dateTime, "2027-06-20T07:00:00Z");
+  await click("Close calendar");
   assert.equal(
-    calendar.searchParams.get("dates"),
-    "20270620T090000/20270620T100000",
+    await page.locator(".timeline .hours,.timeline .stopTools").count(),
+    0,
   );
+  await click("Ask Trippy");
+  await click("Edit stops");
+  const row = page.locator(".pickStop").first();
+  await row.locator("input").check();
+  await page.locator(".pickStop input").nth(2).check();
+  await click("Preview changes");
+  await page.locator(".dayReview").waitFor();
+  assert.deepEqual(
+    (await page.locator(".timeline .focusStop").allTextContents()).map((t) =>
+      t.trim(),
+    ),
+    ["Fourth Museum", "Second Museum", "Fifth Museum"],
+  );
+  await click("Discard");
+  await click("Ask Trippy");
+  await click("Edit stops");
   async function action(label: string) {
     const summary = row.locator("summary");
     if (!(await row.locator("details[open]").count())) await summary.click();
     const [response] = await Promise.all([
       page.waitForResponse((r) => r.url().endsWith("/edit")),
-      row.getByText(label, { exact: true }).click(),
+      row.getByRole("button", { name: label, exact: true }).click(),
     ]);
     assert.equal(response.status(), 200);
   }
@@ -125,8 +174,16 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  await click("Close assistant");
+  await click("Ask Trippy");
+  await click("Replan entire trip");
+  await page.locator(".replan textarea").fill("More parks");
+  page.once("dialog", (dialog) => dialog.accept());
+  await click("Replan entire trip");
+  await page.locator(".assistant").waitFor({ state: "detached" });
+  assert.match((await session.get(trip.id))!.brief.preferences, /More parks/);
   console.log(
-    "Mobile API editing, persistence and destination-local Google Calendar link passed",
+    "Mobile API editing, persistence and destination-local Google Calendar events passed",
   );
 } finally {
   await browser.close();

@@ -1,7 +1,8 @@
 import { startMonitoring, track, pageView } from "./telemetry";
 import { callback, signedIn } from "./account";
 import { AccountMenu, defaultsForTrips } from "./account-menu";
-import { StopTools, type Editor } from "./stop-tools";
+import { GoogleCalendar } from "./google-calendar";
+import { StopTools } from "./stop-tools";
 import { DayMap, useRoute, links, mapsUrl } from "./day-map";
 import type { Route } from "../backend/places";
 import { Fragment } from "react";
@@ -434,13 +435,11 @@ function Activities({
   route,
   focusStop,
   selectedStop,
-  editor,
   main = false,
 }: {
   day: Day;
   brief: Brief;
   route?: Route | null;
-  editor?: Editor;
   selectedStop?: number | null;
   focusStop?: (i: number) => void;
   main?: boolean;
@@ -504,25 +503,7 @@ function Activities({
                   <strong>{a.name}</strong>
                 )}
                 {a.reason && <p>{a.reason}</p>}
-                {editor && (
-                  <small className="hours" data-hours={route?.hours?.[i]}>
-                    {route?.hours?.[i] === "closed"
-                      ? "Outside published hours"
-                      : route?.hours?.[i] === "open"
-                        ? "Within published hours"
-                        : "Hours unverified"}
-                  </small>
-                )}
                 {links(a.name, city, route?.places[i]?.website)}
-                {editor && (
-                  <StopTools
-                    key={day.date + a.name + i}
-                    editor={editor}
-                    day={day}
-                    index={i}
-                    zone={route?.timezone}
-                  />
-                )}
               </div>
             </div>
           </Fragment>
@@ -537,6 +518,9 @@ function Replan({
   close,
   seed,
   suggest,
+  scope,
+  selected,
+  apply,
   lock,
 }: {
   trip: Trip;
@@ -544,6 +528,9 @@ function Replan({
   seed: string;
   close: () => void;
   suggest: (day: Day, instruction: string) => void;
+  scope: "day" | "stops" | "trip";
+  selected: number[];
+  apply: (trip: Trip) => void;
   lock: (busy: boolean) => void;
 }) {
   const [instruction, setInstruction] = useState(seed);
@@ -556,7 +543,43 @@ function Replan({
     setError("");
     const path = "/" + trip.id + "/days/" + day.date;
     try {
-      suggest(await request<Day>(path, "POST", { instruction }), instruction);
+      if (scope === "trip") {
+        if (
+          !confirm(
+            "Replace every day of this trip? This will overwrite the saved itinerary.",
+          )
+        )
+          return;
+        const preferences = [trip.brief.preferences, instruction.trim()]
+          .filter(Boolean)
+          .join("\n");
+        if (preferences.length > 1000)
+          throw Error(
+            "Please shorten your request or edit the original trip notes.",
+          );
+        apply(
+          await request<Trip>("/" + trip.id, "PUT", {
+            ...trip.brief,
+            preferences,
+          }),
+        );
+        return;
+      }
+      suggest(
+        await request<Day>(path, "POST", {
+          instruction:
+            instruction.trim() ||
+            "Choose different nearby places matching my interests.",
+          selected:
+            scope === "stops"
+              ? selected.map((index) => ({
+                  index,
+                  name: day.activities[index].name,
+                }))
+              : undefined,
+        }),
+        instruction,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Try again.");
     } finally {
@@ -573,18 +596,44 @@ function Replan({
       }}
     >
       <label>
-        What would you change?
+        What would you change?{scope !== "day" && " (optional)"}
         <textarea
           autoFocus
-          required
+          required={scope === "day"}
           disabled={pending}
           maxLength={400}
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
-          placeholder="Keep the morning free and find an indoor activity after lunch."
+          placeholder={
+            scope === "stops"
+              ? "Try a quieter café or a local museum…"
+              : scope === "trip"
+                ? "More outdoor activities and slower mornings…"
+                : "Keep the morning free and find an indoor activity after lunch."
+          }
         />
       </label>
 
+      {scope === "day" && (
+        <div className="dayHints">
+          {["Less walking", "More hidden gems", "Make it more playful"].map(
+            (text) => (
+              <button
+                key={text}
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  setInstruction((old) =>
+                    [old, text].filter(Boolean).join(". ").slice(0, 400),
+                  )
+                }
+              >
+                {text}
+              </button>
+            ),
+          )}
+        </div>
+      )}
       <Voice
         disabled={pending}
         onText={(t) =>
@@ -596,9 +645,20 @@ function Replan({
         <button type="button" disabled={pending} onClick={close}>
           Cancel
         </button>
-        <button className="primary" disabled={pending || !instruction.trim()}>
+        <button
+          className="primary"
+          disabled={
+            pending ||
+            (scope === "day" && !instruction.trim()) ||
+            (scope === "stops" && !selected.length)
+          }
+        >
           {pending ? <LoaderCircle className="spin" /> : <Sparkles />}
-          {pending ? "Replanning…" : "Preview changes"}
+          {pending
+            ? "Replanning…"
+            : scope === "trip"
+              ? "Replan entire trip"
+              : "Preview changes"}
         </button>
       </div>
     </form>
@@ -763,28 +823,7 @@ function App({ authError }: { authError: string }) {
                   {trip.plan.itinerary.length === 1 ? "day" : "days"} in{" "}
                   {trip.brief.destination}
                 </b>
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      const { ics } = await request<{ ics: string }>(
-                        "/" + trip.id + "/calendar",
-                      );
-                      const a = document.createElement("a");
-                      a.href = URL.createObjectURL(
-                        new Blob([ics], {
-                          type: "text/calendar;charset=utf-8",
-                        }),
-                      );
-                      a.download = "Trippy-" + trip.brief.start + ".ics";
-                      a.click();
-                      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                    })
-                  }
-                >
-                  <CalendarDays />
-                  Export calendar
-                </button>
+                <GoogleCalendar trip={trip} lock={setBusy} busy={busy} />
                 <button disabled={busy} onClick={() => show("edit", trip)}>
                   <Pencil />
                   Edit
@@ -853,6 +892,8 @@ function Workspace({
   const [index, setIndex] = useState(0);
   const [filter, setFilter] = useState("");
   const [seed, setSeed] = useState<string>();
+  const [scope, setScope] = useState<"day" | "stops" | "trip">("day");
+  const [selected, setSelected] = useState<number[]>([]);
   const [preview, setPreview] = useState<Day>();
   const [saveError, setSaveError] = useState("");
   const review = useRef<HTMLDivElement>(null);
@@ -900,7 +941,9 @@ function Workspace({
       (a, b) => (a.detour?.meters ?? Infinity) - (b.detour?.meters ?? Infinity),
     );
   const groups = [...new Set(ideas.map((a) => a.category))];
-  function ask(message: string) {
+  function ask(message: string, mode: typeof scope = "day") {
+    setScope(mode);
+    setSelected([]);
     setFilter("");
     setChat(true);
     setSeed(message);
@@ -946,40 +989,91 @@ function Workspace({
             <Sparkles />
             Ask Trippy
           </h3>
-          <p>What would make day {index + 1} better?</p>
+          <p>
+            {seed === undefined
+              ? "What would you like to change?"
+              : scope === "trip"
+                ? "Replan every day of your trip"
+                : scope === "stops"
+                  ? "Choose stops to replace on day " + (index + 1)
+                  : "Replan day " + (index + 1)}
+          </p>
           {seed === undefined ? (
             <div className="suggestions">
-              {["Less walking", "More hidden gems", "Make it more playful"].map(
-                (s) => (
-                  <button key={s} disabled={busy} onClick={() => ask(s)}>
-                    {s}
-                  </button>
-                ),
-              )}
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => ask("")}
-              >
-                <Send />
+              <button disabled={busy} onClick={() => ask("", "stops")}>
+                <Pencil />
+                Edit stops
+              </button>
+              <button disabled={busy} onClick={() => ask("")}>
+                <CalendarDays />
                 Replan day
+              </button>
+              <button disabled={busy} onClick={() => ask("", "trip")}>
+                <BriefcaseBusiness />
+                Replan entire trip
               </button>
             </div>
           ) : (
-            <Replan
-              key={day.date + seed}
-              day={day}
-              trip={trip}
-              seed={seed}
-              close={closeChat}
-              lock={lock}
-              suggest={(next, instruction) => {
-                setSeed(instruction);
-                setChat(false);
-                setSaveError("");
-                setPreview(next);
-              }}
-            />
+            <>
+              {scope === "stops" && (
+                <div className="stopPicker">
+                  {original.activities.map((a, i) => (
+                    <div className="pickStop" key={a.name + i}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          disabled={busy || a.locked}
+                          checked={selected.includes(i)}
+                          onChange={() =>
+                            setSelected((old) =>
+                              old.includes(i)
+                                ? old.filter((n) => n !== i)
+                                : [...old, i],
+                            )
+                          }
+                        />
+                        <span>{a.name}</span>
+                      </label>
+                      <StopTools
+                        editor={{
+                          trip,
+                          busy,
+                          lock,
+                          apply: (t) => {
+                            setSelected([]);
+                            apply(t);
+                          },
+                        }}
+                        day={original}
+                        index={i}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Replan
+                scope={scope}
+                selected={selected}
+                apply={(t) => {
+                  apply(t);
+                  setChat(false);
+                  setSeed(undefined);
+                  setIndex(0);
+                }}
+                key={day.date + seed}
+                day={day}
+                trip={trip}
+                seed={seed}
+                close={closeChat}
+                lock={lock}
+                suggest={(next, instruction) => {
+                  setSeed(instruction);
+                  setChat(false);
+                  setSaveError("");
+                  setPreview(next);
+                }}
+              />
+            </>
           )}
         </div>
       )}
@@ -1175,11 +1269,6 @@ function Workspace({
                 day={day}
                 brief={trip.brief}
                 route={route}
-                editor={
-                  preview
-                    ? undefined
-                    : { trip, busy: busy || seed !== undefined, apply, lock }
-                }
                 selectedStop={selectedStop}
                 focusStop={(i) => {
                   track("stop_selected");
