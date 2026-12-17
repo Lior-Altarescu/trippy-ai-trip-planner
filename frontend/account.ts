@@ -68,20 +68,63 @@ async function config() {
   if (!res.ok) throw Error("Google sign-in requires hosted Supabase.");
   return res.json();
 }
-async function auth(settings?: { url: string; publishableKey: string }) {
+async function auth(
+  settings?: { url: string; publishableKey: string },
+  calendar = false,
+) {
   const { url, publishableKey } = settings ?? (await config());
   const { createClient } = await import("@supabase/supabase-js");
   return createClient(url, publishableKey, {
     auth: {
       flowType: "pkce",
-      storage: sessionStorage,
-      storageKey: "trippy-oauth",
+      // Calendar authorization must not replace the active guest or Google session.
+      storage: calendar
+        ? {
+            getItem: (k: string) =>
+              k.endsWith("-code-verifier") ? sessionStorage.getItem(k) : null,
+            setItem: (k: string, v: string) => {
+              if (k.endsWith("-code-verifier")) sessionStorage.setItem(k, v);
+            },
+            removeItem: (k: string) => sessionStorage.removeItem(k),
+          }
+        : sessionStorage,
+      storageKey: calendar ? "trippy-calendar-auth" : "trippy-oauth",
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
   }).auth;
 }
+const calendarKey = "trippy-calendar-return";
+export type CalendarReturn = {
+  tripId: string;
+  token?: string;
+  email?: string;
+  error?: string;
+};
+export let calendarReturn: CalendarReturn | undefined;
+export function takeCalendarReturn() {
+  const value = calendarReturn;
+  calendarReturn = undefined;
+  return value;
+}
+export async function connectCalendar(tripId: string) {
+  const client = await auth(undefined, true);
+  const { data, error } = await client.signInWithOAuth({
+    provider: "google",
+    options: {
+      scopes: "https://www.googleapis.com/auth/calendar.events.owned",
+      redirectTo: location.origin + "/",
+      skipBrowserRedirect: true,
+      queryParams: { prompt: "select_account consent" },
+    },
+  });
+  if (error || !data.url)
+    throw Error("Couldn’t start Google Calendar authorization.");
+  sessionStorage.setItem(calendarKey, tripId);
+  location.assign(data.url);
+}
 export async function google() {
+  sessionStorage.removeItem(calendarKey);
   const { url, publishableKey } = await config();
   const settings = await monitoredFetch("account", url + "/auth/v1/settings", {
     headers: { apikey: publishableKey },
@@ -103,7 +146,29 @@ export async function callback() {
   const cancelled =
     params.has("error") ||
     new URLSearchParams(location.hash.slice(1)).has("error");
+  const tripId = sessionStorage.getItem(calendarKey);
+  sessionStorage.removeItem(calendarKey);
   if (!code && !cancelled) return;
+  if (tripId && /^[a-f0-9-]{36}$/i.test(tripId)) {
+    history.replaceState(null, "", "/");
+    calendarReturn = { tripId };
+    if (cancelled || !code) {
+      calendarReturn.error =
+        "Google didn’t authorize calendar access. No events were added.";
+      return;
+    }
+    try {
+      const client = await auth(undefined, true);
+      const { data, error } = await client.exchangeCodeForSession(code);
+      if (error || !data.session?.provider_token) throw Error();
+      calendarReturn.token = data.session.provider_token;
+      calendarReturn.email = data.session.user.email;
+    } catch {
+      calendarReturn.error =
+        "Calendar authorization expired or failed. Reconnect to try again.";
+    }
+    return;
+  }
   history.replaceState(null, "", "/");
   if (cancelled || !code) throw Error("Google sign-in cancelled.");
   const client = await auth();

@@ -121,7 +121,7 @@ Choose **Ask Trippy → Edit stops**. Select one or more stops and preview repla
 
 For published hours, the API requests OSM object IDs in batches and checks the full visit against opening_hours tags. A known conflict gets one generation retry. Missing data, holidays that require local rules and provider outages are shown as unverified. Ticket inventory and live reservations require confirmation with the venue.
 
-**Google Calendar** adds the saved stops to the chosen Google account’s primary calendar after explicit consent. Enable the Google Calendar API, add the frontend origin to the OAuth web client’s authorized JavaScript origins, and set VITE_GOOGLE_CLIENT_ID to the public client ID. Calendar events use destination-local time. The browser requests calendar.events.owned only on connection and keeps the access token in memory for that operation. Repeated imports skip identical event IDs. Changes and deletions do not sync automatically.
+**Google Calendar** adds the saved stops to the chosen Google account’s primary calendar after explicit consent. Enable the Google Calendar API in the Supabase Google OAuth client’s project. Authorization uses a same-tab PKCE redirect through Supabase. Returning to the saved trip requires a final confirmation before sending events to Google. Calendar events use destination-local time. The browser requests calendar.events.owned only on connection and keeps the access token in memory for that operation. Repeated imports skip identical event IDs. Changes and deletions do not sync automatically.
 
 ## Google sign-in
 

@@ -12,7 +12,7 @@ type Action =
   | "day_previewed"
   | "day_saved"
   | "stop_edited"
-  | `calendar_auth_${"popup_failed_to_open" | "popup_closed" | "access_denied" | "invalid_client" | "origin_mismatch" | "invalid_scope" | "unknown"}`
+  | "calendar_authorization_failed"
   | "calendar_exported";
 const privacy =
   navigator.doNotTrack === "1" ||

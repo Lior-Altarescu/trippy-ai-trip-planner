@@ -1756,15 +1756,7 @@ fieldset:has(.tripNotes) {
   border-radius: 20px;
   color: #2351a2;
 }
-.individualEvents {
-  margin: 16px auto 0;
-  color: #245aca;
-  font-size: 14px;
-}
-.calendarDrafts a {
-  display: block;
-  border-top: 1px solid #e4edfa;
-  padding: 10px 0;
-  font-size: 14px;
+
+.calendarConnect p {
   overflow-wrap: anywhere;
 }

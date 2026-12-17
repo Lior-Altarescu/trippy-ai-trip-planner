@@ -1,5 +1,5 @@
 import { startMonitoring, track, pageView } from "./telemetry";
-import { callback, signedIn } from "./account";
+import { callback, signedIn, calendarReturn } from "./account";
 import { AccountMenu, defaultsForTrips } from "./account-menu";
 import { GoogleCalendar } from "./google-calendar";
 import { StopTools } from "./stop-tools";
@@ -673,6 +673,8 @@ function App({ authError }: { authError: string }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void startMonitoring(apiBase);
+    const id = calendarReturn?.tripId;
+    if (id) void run(async () => show("detail", await request<Trip>("/" + id)));
   }, []);
   useEffect(() => pageView(page), [page]);
   function show(p: typeof page, t?: Trip) {

@@ -75,6 +75,7 @@ try {
   page.setDefaultTimeout(15000);
   await page.addInitScript(
     (token) =>
+      localStorage.getItem("trippy-session") ||
       localStorage.setItem(
         "trippy-session",
         JSON.stringify({ access_token: token }),
@@ -86,14 +87,40 @@ try {
       url: server.url.origin + new URL(r.request().url()).pathname.slice(4),
     }),
   );
-  await page.route("**/google-calendar.tsx*", async (r) => {
-    const res = await r.fetch();
-    await r.fulfill({
-      response: res,
-      body: (await res.text()).replaceAll(
-        "import.meta.env.VITE_GOOGLE_CLIENT_ID",
-        '"test-client"',
-      ),
+  await page.route("**/api/auth/config", (r) =>
+    r.fulfill({
+      json: { url: "https://auth.example.org", publishableKey: "test" },
+    }),
+  );
+  let denied = true,
+    challenge = "";
+  await page.route("https://auth.example.org/**", async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith("/authorize")) {
+      assert.match(u.searchParams.get("scopes") || "", /calendar.events.owned/);
+      challenge = u.searchParams.get("code_challenge")!;
+      const location =
+        "http://127.0.0.1:5173/" +
+        (denied ? "?error=access_denied" : "?code=success");
+      denied = false;
+      return r.fulfill({ status: 302, headers: { location } });
+    }
+    const { createHash } = await import("node:crypto");
+    assert.equal(
+      createHash("sha256")
+        .update(r.request().postDataJSON().code_verifier)
+        .digest("base64url"),
+      challenge,
+    );
+    return r.fulfill({
+      json: {
+        access_token: "test-oauth",
+        provider_token: "mock",
+        refresh_token: "refresh",
+        token_type: "bearer",
+        expires_in: 3600,
+        user: { id: "test", email: "example@example.org" },
+      },
     });
   });
   await page.goto("http://127.0.0.1:5173/");
@@ -102,12 +129,6 @@ try {
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   const inserted: { start: { timeZone: string; dateTime: string } }[] = [];
-  await page.route("https://accounts.google.com/gsi/client", (r) =>
-    r.fulfill({
-      contentType: "text/javascript",
-      body: 'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>{const i=window.attempt=(window.attempt||0)+1;if(i<3)opts.error_callback({type:i===1?"popup_failed_to_open":"popup_closed"});else if(i===3)opts.callback({error:"access_denied"});else opts.callback({access_token:"mock"})}})}}}',
-    }),
-  );
   await page.route(
     "https://www.googleapis.com/calendar/v3/calendars/primary/events",
     (r) => {
@@ -117,22 +138,22 @@ try {
     },
   );
   await click("Export to Calendar");
-  for (const message of [/browser blocked/, /window closed/, /didn’t grant/]) {
-    await click("Connect Google Calendar");
-    await page.getByText(message).waitFor();
-    assert.equal(inserted.length, 0);
-  }
-  await click("Add stops individually");
-  await page.locator(".calendarDrafts a").first().waitFor();
-  assert.equal(await page.locator(".calendarDrafts a").count(), 3);
-  const draft = new URL(
-    (await page.locator(".calendarDrafts a").first().getAttribute("href"))!,
+  await click("Connect Google Calendar");
+  await page.getByText(/didn’t authorize/).waitFor();
+  await click("Connect Google Calendar");
+  await page.getByText(/Connected to example@example.org/).waitFor();
+  assert.equal(inserted.length, 0);
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("trippy-session")!).access_token,
+    ),
+    access_token,
   );
   assert.equal(
-    draft.searchParams.get("dates"),
-    "20270620T070000Z/20270620T080000Z",
+    await page.evaluate(() => JSON.stringify(sessionStorage).includes("mock")),
+    false,
   );
-  await click("Connect Google Calendar");
+  await click("Add Trip to Calendar");
   await page.getByText("Your trip is on Google Calendar").waitFor();
   assert.equal(inserted.length, 3);
   assert.equal(inserted[0].start.timeZone, "Europe/Paris");
