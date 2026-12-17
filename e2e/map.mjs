@@ -44,35 +44,46 @@ try {
       ratesRequests++;
       return r.fulfill({ json: { EUR: { rate: 0.8, date: "2027-05-10" } } });
     });
-    await page.route("**/api/trips/test/days/" + date, (r) =>
-      r.fulfill({ json: { date, activities } }),
-    );
-    await page.route("**/api/trips", (r) =>
-      r.fulfill({
-        json: [
-          {
-            id: "test",
-            brief: {
-              destination: "Tel Aviv",
-              currency: "USD",
-              start: date,
-              end: date,
-            },
-            plan: {
-              recommendations: ["Far", "Near", "Unknown"].map((name) => ({
-                name,
-                category: "Sightseeing",
-                reason: "Example",
-              })),
-              itinerary: [{ date, activities }],
-              totalCents: 3750,
-            },
-          },
-        ],
-      }),
-    );
+    const trip = {
+      id: "test",
+      brief: {
+        destination: "Tel Aviv",
+        currency: "USD",
+        start: date,
+        end: date,
+      },
+      plan: {
+        recommendations: ["Far", "Near", "Unknown"].map((name) => ({
+          name,
+          category: "Sightseeing",
+          reason: "Example",
+        })),
+        itinerary: [{ date, activities }],
+        totalCents: 3750,
+      },
+    };
+    const proposed = {
+      date,
+      activities: [{ ...activities[0], name: "New museum" }],
+    };
+    let saved = false;
+    await page.route("**/api/trips/test/days/" + date, (r) => {
+      if (r.request().method() === "PATCH") {
+        assert.deepEqual(r.request().postDataJSON(), {
+          activities: proposed.activities,
+        });
+        saved = true;
+        return r.fulfill({
+          json: { ...trip, plan: { ...trip.plan, itinerary: [proposed] } },
+        });
+      }
+      return r.fulfill({ json: proposed });
+    });
+    await page.route("**/api/trips", (r) => r.fulfill({ json: [trip] }));
     const ready = Promise.withResolvers();
+    let routeRequests = 0;
     await page.route("**/route", async (r) => {
+      routeRequests++;
       await ready.promise;
       return r.fulfill({
         json: {
@@ -82,7 +93,7 @@ try {
             null,
           ],
           center: [34.78, 32.08],
-          places,
+          places: saved ? [{ ...places[0], name: "New museum" }] : places,
           legs: [null, null],
           path: [],
         },
@@ -93,7 +104,9 @@ try {
     await page.locator("button.row").click();
     await page.locator(".pin").first().waitFor();
     await page.locator("#stop-0 .stopNumber").click();
-    const popup = page.locator(".leaflet-popup").filter({ hasText: places[0].name });
+    const popup = page
+      .locator(".leaflet-popup")
+      .filter({ hasText: places[0].name });
     await popup.waitFor();
     const assertIsolated = async (number) => {
       assert.deepEqual(await page.locator(".pin").allTextContents(), [number]);
@@ -101,14 +114,18 @@ try {
     };
     await assertIsolated("1");
     ready.resolve();
-    await page.locator('.links a[href="https://example.com/museum"]').waitFor({ state: "attached" });
+    await page
+      .locator('.links a[href="https://example.com/museum"]')
+      .waitFor({ state: "attached" });
     await popup.waitFor();
     await assertIsolated("1");
     await page.waitForFunction(() => {
       const map = document.querySelector(".leafMap").getBoundingClientRect();
       const pin = document.querySelector(".pin").getBoundingClientRect();
-      return Math.abs(pin.x + pin.width / 2 - map.x - map.width / 2) < 2 &&
-        Math.abs(pin.y + pin.height / 2 - map.y - map.height / 2) < 2;
+      return (
+        Math.abs(pin.x + pin.width / 2 - map.x - map.width / 2) < 2 &&
+        Math.abs(pin.y + pin.height / 2 - map.y - map.height / 2) < 2
+      );
     });
     await page.getByRole("button", { name: "Show all stops" }).click();
     const label = page.locator(".placeLabel");
@@ -134,7 +151,7 @@ try {
     await assertIsolated("2");
     await page.getByRole("button", { name: "Show all stops" }).click();
     await label.waitFor({ state: "detached" });
-    assert.equal(await page.locator('.mappedStop[aria-current]').count(), 0);
+    assert.equal(await page.locator(".mappedStop[aria-current]").count(), 0);
     assert.equal(
       await page.locator(".transfer").innerText(),
       "6 min walk · 400 m",
@@ -178,7 +195,30 @@ try {
     await click("Preview changes");
     await page.getByText("Suggested day", { exact: true }).waitFor();
     await assertHidden();
+    assert.equal(await page.locator(".assistant").count(), 0);
+    assert.equal(await page.locator(".timeline .row").count(), 1);
+    await page
+      .locator("#stop-0 .focusStop")
+      .filter({ hasText: "New museum" })
+      .waitFor();
+    await page.locator(".pin").click();
+    await page.locator(".leaflet-popup").getByText("New museum").waitFor();
+    assert.equal(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      true,
+    );
+    await click("Revise");
+    assert.equal(
+      await page.locator(".replan textarea").inputValue(),
+      "An extra museum",
+    );
+    await click("Preview changes");
     await click("Discard");
+    await page
+      .locator("#stop-0 .focusStop")
+      .filter({ hasText: places[0].name })
+      .waitFor();
+    assert.equal(routeRequests, 1);
     assert.equal(ratesRequests, 0);
     const map = page.locator(".leafMap");
     await map.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -241,6 +281,17 @@ try {
       "Unknown",
     ]);
     assert.match(await page.locator(".detour").first().innerText(), /120 m/);
+    await click("Ask Trippy");
+    await click("Replan day");
+    await page.locator(".replan textarea").fill("An extra museum");
+    await click("Preview changes");
+    await click("Save day");
+    await page.locator(".dayReview").waitFor({ state: "detached" });
+    assert.equal(saved, true);
+    await page
+      .locator("#stop-0 .focusStop")
+      .filter({ hasText: "New museum" })
+      .waitFor();
     await page.close();
     console.log(
       "Map labels, stop selection and unmatched stops passed at",

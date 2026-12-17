@@ -11,7 +11,7 @@ import {
   type Revision,
 } from "./place-retriever";
 import { detour } from "./ranking";
-import { route, rates, locate } from "./places";
+import { route, rates, locate, cachedWalkingPath } from "./places";
 import { resolveCity, searchCities } from "./cities";
 import { z } from "zod";
 import { Hono } from "hono";
@@ -265,7 +265,23 @@ export function api(
             budgetCents,
             preferences: JSON.stringify({
               preferences: trip.brief.preferences,
-              currentDay: day.activities,
+              currentDay: day.activities.map(
+                ({
+                  name,
+                  startHour,
+                  startMinute,
+                  durationHours,
+                  meal,
+                  locked,
+                }) => ({
+                  name,
+                  startHour,
+                  startMinute,
+                  durationHours,
+                  meal,
+                  locked,
+                }),
+              ),
               avoidRepeating: other.map((a) => a.name),
               requestedChange: parsed.data.instruction,
             }),
@@ -305,7 +321,10 @@ export function api(
           digest: digest(trip, plan.itinerary[0].activities),
           expires: Date.now() + 30 * 60_000,
         });
-        return c.json(plan.itinerary[0]);
+        return c.json({
+          ...plan.itinerary[0],
+          previewPath: await cachedWalkingPath(plan.itinerary[0].activities),
+        });
       } catch (e) {
         if (
           e instanceof Error &&

@@ -8,21 +8,26 @@ import type { Trip } from "../backend/storage";
 import { request } from "./client";
 type Day = Trip["plan"]["itinerary"][number];
 const latlng = ([lon, lat]: [number, number]): [number, number] => [lat, lon];
-export function useRoute(id: string, day: Day) {
+export function useRoute(
+  id: string,
+  saved: Day,
+  preview?: Day & { previewPath?: Route["path"] },
+) {
+  const day = preview ?? saved;
   const [state, setState] = useState<{ day: Day; route: Route | null }>();
   useEffect(() => {
     let stale = false;
-    request<Route>("/" + id + "/days/" + day.date + "/route")
+    request<Route>("/" + id + "/days/" + saved.date + "/route")
       .then((route) => {
-        if (!stale) setState({ day, route });
+        if (!stale) setState({ day: saved, route });
       })
       .catch(() => {
-        if (!stale) setState({ day, route: null });
+        if (!stale) setState({ day: saved, route: null });
       });
     return () => {
       stale = true;
     };
-  }, [id, day]);
+  }, [id, saved]);
   // Display saved pins immediately while walking geometry and websites load.
   const pins = useMemo<Route | undefined>(() => {
     const places = day.activities.map((a) =>
@@ -33,10 +38,10 @@ export function useRoute(id: string, day: Day) {
     return {
       places,
       center: first.point,
-      path: [],
+      path: preview?.previewPath ?? [],
       legs: day.activities.slice(1).map((a) => a.walkFromPrevious ?? null),
     };
-  }, [day]);
+  }, [day, preview]);
   return state?.day === day ? (state.route ?? pins ?? null) : pins;
 }
 export function mapsUrl(name: string, city: string) {
@@ -133,18 +138,20 @@ export function DayMap({
           iconSize: [32, 32],
         }),
       }).addTo(map);
-      const namePin = () => marker.getElement()?.setAttribute("aria-label", place.name);
+      const namePin = () =>
+        marker.getElement()?.setAttribute("aria-label", place.name);
       marker.on("add", namePin);
       namePin();
       markers.set(i, marker);
       const label = document.createElement("span");
       label.textContent = place.name;
-      const bindLabel = () => marker.bindTooltip(label, {
-        direction: "auto",
-        offset: [0, -4],
-        className: "placeLabel",
-        opacity: 1,
-      });
+      const bindLabel = () =>
+        marker.bindTooltip(label, {
+          direction: "auto",
+          offset: [0, -4],
+          className: "placeLabel",
+          opacity: 1,
+        });
       bindLabel();
       marker.bindPopup(title, { autoPan: false, offset: [0, -10] });
       marker.on("popupopen", () => {
@@ -167,7 +174,8 @@ export function DayMap({
         controls.current?.focus(i);
         document.getElementById("stop-" + i)?.scrollIntoView({
           block: "center",
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
             ? "instant"
             : "smooth",
         });

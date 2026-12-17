@@ -1610,3 +1610,58 @@ fieldset:has(.tripNotes) {
     padding: 0 10px;
   }
 }
+.dayReview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border: 1px solid #c8dcff;
+  background: #f1f6ff;
+  border-radius: 16px;
+  scroll-margin-top: 16px;
+  outline: none;
+}
+.dayReview > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dayReview svg {
+  color: #225eda;
+}
+.dayReview span {
+  font-size: 13px;
+  color: #516788;
+}
+.dayReview .reviewActions {
+  gap: 18px;
+  font-size: 14px;
+}
+.reviewActions .primary {
+  width: auto;
+  margin: 0;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.reviewActions .primary svg {
+  color: white;
+}
+.dayReview p {
+  width: 100%;
+  margin: 0;
+  color: #92291a;
+}
+@media (max-width: 600px) {
+  .dayReview {
+    padding: 12px;
+  }
+  .dayReview .reviewActions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+}

@@ -165,8 +165,17 @@ function lookup(city: City, name: string) {
   });
 }
 let nextRequest = 0;
+const coordinates = (points: Point[]) => points.map((p) => p.join(",")).join(";");
+export async function cachedWalkingPath(stops: Stop[]) {
+  if (stops.length < 2 || stops.some((stop) => !stop.place)) return;
+  const key = "walk:" + coordinates(stops.map((stop) => stop.place!.point));
+  const entry = cache.get(key);
+  if (!entry || entry.expires <= Date.now()) return;
+  const walk = await (entry.value as ReturnType<typeof walking>).catch(() => null);
+  return walk?.geometry?.coordinates;
+}
 async function walking(points: Point[]) {
-  const coords = points.map((p) => p.join(",")).join(";");
+  const coords = coordinates(points);
   return cached("walk:" + coords, async () => {
     const start = Math.max(nextRequest, Date.now());
     if (start - Date.now() > 6500) throw Error("Walking router busy");

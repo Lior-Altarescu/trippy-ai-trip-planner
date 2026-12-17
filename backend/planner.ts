@@ -1,5 +1,10 @@
 import { budgetedRequest } from "./operations";
-import { availability, publishedRules, openingWindows } from "./hours";
+import {
+  availability,
+  checkHours,
+  publishedRules,
+  openingWindows,
+} from "./hours";
 import { walkingLegs, type Leg } from "./places";
 import {
   category,
@@ -297,7 +302,7 @@ export function openRouter(
       $ai_model: model,
       $ai_provider: "openrouter",
       operation,
-      prompt_version: "9",
+      prompt_version: "10",
       retrieval_ms: retrievalMs,
       candidate_count: candidates.length,
       $ai_latency: 0,
@@ -475,7 +480,12 @@ export function openRouter(
         const conflicts: string[] = [];
         for (const day of plan.itinerary) {
           signal.throwIfAborted();
-          const status = await hours(day.activities, day.date);
+          const status =
+            hours === availability
+              ? day.activities.map((a) =>
+                  checkHours(rules.get(a.place?.osm ?? ""), day.date, a),
+                )
+              : await hours(day.activities, day.date);
           status.forEach((s, i) => {
             if (s === "closed")
               conflicts.push(

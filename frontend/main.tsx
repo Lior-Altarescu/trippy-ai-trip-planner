@@ -536,18 +536,18 @@ function Replan({
   day,
   close,
   seed,
-  apply,
+  suggest,
   lock,
 }: {
   trip: Trip;
   day: Day;
   seed: string;
   close: () => void;
-  apply: (t: Trip) => void;
+  suggest: (day: Day, instruction: string) => void;
   lock: (busy: boolean) => void;
 }) {
   const [instruction, setInstruction] = useState(seed);
-  const [preview, setPreview] = useState<Day>();
+
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function submit() {
@@ -556,13 +556,7 @@ function Replan({
     setError("");
     const path = "/" + trip.id + "/days/" + day.date;
     try {
-      if (preview)
-        apply(
-          await request<Trip>(path, "PATCH", {
-            activities: preview.activities,
-          }),
-        );
-      else setPreview(await request<Day>(path, "POST", { instruction }));
+      suggest(await request<Day>(path, "POST", { instruction }), instruction);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Try again.");
     } finally {
@@ -578,53 +572,33 @@ function Replan({
         submit();
       }}
     >
-      {preview ? (
-        <>
-          <strong>Suggested day</strong>
-          <Activities day={preview} brief={trip.brief} />
-        </>
-      ) : (
-        <label>
-          What would you change?
-          <textarea
-            autoFocus
-            required
-            disabled={pending}
-            maxLength={400}
-            value={instruction}
-            onChange={(e) => setInstruction(e.target.value)}
-            placeholder="Keep the morning free and find an indoor activity after lunch."
-          />
-        </label>
-      )}
-      {!preview && (
-        <Voice
+      <label>
+        What would you change?
+        <textarea
+          autoFocus
+          required
           disabled={pending}
-          onText={(t) =>
-            setInstruction((n) => (n + " " + t).trim().slice(0, 400))
-          }
+          maxLength={400}
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value)}
+          placeholder="Keep the morning free and find an indoor activity after lunch."
         />
-      )}
+      </label>
+
+      <Voice
+        disabled={pending}
+        onText={(t) =>
+          setInstruction((n) => (n + " " + t).trim().slice(0, 400))
+        }
+      />
       {error && <p role="alert">{error}</p>}
       <div className="actions">
         <button type="button" disabled={pending} onClick={close}>
-          {preview ? "Discard" : "Cancel"}
+          Cancel
         </button>
-        {preview && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => {
-              setPreview(undefined);
-              setError("");
-            }}
-          >
-            Revise
-          </button>
-        )}
         <button className="primary" disabled={pending || !instruction.trim()}>
           {pending ? <LoaderCircle className="spin" /> : <Sparkles />}
-          {preview ? "Save day" : "Preview changes"}
+          {pending ? "Replanning…" : "Preview changes"}
         </button>
       </div>
     </form>
@@ -879,10 +853,40 @@ function Workspace({
   const [index, setIndex] = useState(0);
   const [filter, setFilter] = useState("");
   const [seed, setSeed] = useState<string>();
-  const day = trip.plan.itinerary[index];
+  const [preview, setPreview] = useState<Day>();
+  const [saveError, setSaveError] = useState("");
+  const review = useRef<HTMLDivElement>(null);
+  const original = trip.plan.itinerary[index];
+  const day = preview ?? original;
+  useEffect(() => {
+    setSelectedStop(null);
+    if (preview) {
+      review.current?.focus({ preventScroll: true });
+      review.current?.scrollIntoView({ block: "start" });
+    }
+  }, [day, preview]);
+  async function savePreview() {
+    if (!preview || busy) return;
+    lock(true);
+    setSaveError("");
+    try {
+      const updated = await request<Trip>(
+        "/" + trip.id + "/days/" + preview.date,
+        "PATCH",
+        { activities: preview.activities },
+      );
+      apply(updated);
+      setPreview(undefined);
+      setSeed(undefined);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Could not save this day.");
+    } finally {
+      lock(false);
+    }
+  }
   const [selectedStop, setSelectedStop] = useState<number | null>(null);
   const mapFocus = useRef<((index: number) => void) | null>(null);
-  const route = useRoute(trip.id, day);
+  const route = useRoute(trip.id, original, preview);
   const [chat, setChat] = useState(false);
   function closeChat() {
     if (!busy) {
@@ -903,22 +907,24 @@ function Workspace({
   }
   return (
     <div className="split">
-      <button
-        className="askButton"
-        aria-label="Ask Trippy"
-        aria-expanded={chat}
-        disabled={busy}
-        onClick={() => {
-          if (chat) closeChat();
-          else {
-            track("assistant_opened");
-            setChat(true);
-          }
-        }}
-      >
-        <Sparkles />
-        <span>Ask Trippy</span>
-      </button>
+      {!preview && (
+        <button
+          className="askButton"
+          aria-label="Ask Trippy"
+          aria-expanded={chat}
+          disabled={busy}
+          onClick={() => {
+            if (chat) closeChat();
+            else {
+              track("assistant_opened");
+              setChat(true);
+            }
+          }}
+        >
+          <Sparkles />
+          <span>Ask Trippy</span>
+        </button>
+      )}
       {chat && (
         <div
           className="assistant"
@@ -967,10 +973,11 @@ function Workspace({
               seed={seed}
               close={closeChat}
               lock={lock}
-              apply={(t) => {
-                setSeed(undefined);
+              suggest={(next, instruction) => {
+                setSeed(instruction);
                 setChat(false);
-                apply(t);
+                setSaveError("");
+                setPreview(next);
               }}
             />
           )}
@@ -1012,6 +1019,45 @@ function Workspace({
             </button>
           ))}
         </div>
+        {preview && (
+          <div
+            className="dayReview"
+            ref={review}
+            tabIndex={-1}
+            aria-label="Review suggested day"
+            role="region"
+          >
+            <div>
+              <Sparkles />
+              <strong>Suggested day</strong>
+              <span>Not saved</span>
+            </div>
+            <div className="reviewActions">
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setPreview(undefined);
+                  setSeed(undefined);
+                }}
+              >
+                Discard
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setPreview(undefined);
+                  setChat(true);
+                }}
+              >
+                Revise
+              </button>
+              <button className="primary" disabled={busy} onClick={savePreview}>
+                {busy && <LoaderCircle className="spin" />}Save day
+              </button>
+            </div>
+            {saveError && <p role="alert">{saveError}</p>}
+          </div>
+        )}
         {filter ? (
           <div className="ideas">
             <p>
@@ -1129,7 +1175,11 @@ function Workspace({
                 day={day}
                 brief={trip.brief}
                 route={route}
-                editor={{ trip, busy: busy || seed !== undefined, apply, lock }}
+                editor={
+                  preview
+                    ? undefined
+                    : { trip, busy: busy || seed !== undefined, apply, lock }
+                }
                 selectedStop={selectedStop}
                 focusStop={(i) => {
                   track("stop_selected");
