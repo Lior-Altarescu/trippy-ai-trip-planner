@@ -1,3 +1,4 @@
+import type { calendarEvents } from "./calendar";
 import { checkHours } from "./hours";
 import { rank } from "./visits";
 // Offline contract eval. The first two labels are frozen Photon records from
@@ -429,7 +430,10 @@ async function run() {
   const after = await read();
   score("Save only the approved day", [
     saved.ok,
-    equal(after.plan.itinerary, [preview, trip.plan.itinerary[1]]),
+    equal(after.plan.itinerary, [
+      { date: preview.date, activities: preview.activities },
+      trip.plan.itinerary[1],
+    ]),
     after.plan.recommendations?.length === 1 &&
       !after.plan.recommendations.some((r) => r.place?.osm === labels[2][1]),
     await pinMatches(brief.start, 2),
@@ -442,11 +446,18 @@ async function run() {
     equal(savedRoute.legs[0], walk),
   ]);
   const exported = await send("GET", path + "/calendar");
-  const events = ((await exported.json()) as { ics: string }).ics;
+  const { events } = (await exported.json()) as {
+    events: ReturnType<typeof calendarEvents>;
+  };
+  const exportStops = after.plan.itinerary.flatMap((d) => d.activities);
   score("Calendar export covers every stop and stays private", [
     exported.ok,
-    events.split("BEGIN:VEVENT").length - 1 ===
-      after.plan.itinerary.flatMap((d) => d.activities).length,
+    equal(
+      events?.map((event) => event.summary),
+      exportStops.map((stop) => stop.name),
+    ),
+    new Set(events?.map((event) => event.id)).size === exportStops.length,
+    events?.every((event) => event.start.timeZone === "Asia/Jerusalem"),
     (await send("GET", path + "/calendar", undefined, other)).status === 404,
   ]);
   const base = after.plan.itinerary[0],
