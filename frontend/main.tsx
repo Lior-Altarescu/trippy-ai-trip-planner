@@ -718,7 +718,7 @@ function App({ authError }: { authError: string }) {
             <span>
               <UserRound />
             </span>
-            {signedIn ? "Account" : "Guest"}
+            {signedIn ? "Account" : "Sign in"}
             <ChevronDown />
           </button>
           {guest && (
@@ -760,7 +760,9 @@ function App({ authError }: { authError: string }) {
                 </>
               )}
               {accountError && <p role="alert">{accountError}</p>}
-              <button onClick={() => setGuest(false)}>Got it</button>
+              <button onClick={() => setGuest(false)}>
+                {signedIn ? "Close" : "Continue as guest"}
+              </button>
             </aside>
           )}
         </nav>

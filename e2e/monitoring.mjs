@@ -55,11 +55,11 @@ try {
     return r.abort();
   });
   await p.goto("http://127.0.0.1:" + server.address().port);
-  await p.getByText("Guest", { exact: true }).click();
+  await p.getByText("Sign in", { exact: true }).click();
   const replay = p.locator(".replayConsent input");
   await replay.waitFor();
   assert.equal(await replay.isChecked(), false);
-  await p.getByText("Got it", { exact: true }).click();
+  await p.getByText("Continue as guest", { exact: true }).click();
   await p.locator("[name=notes]").fill("private-sentinel-note");
   await p.getByText("My trips", { exact: true }).click();
   await p.getByText(/Can’t reach Trippy/).waitFor();

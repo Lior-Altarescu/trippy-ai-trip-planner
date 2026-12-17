@@ -5,6 +5,10 @@ const backup = "trippy-guest-backup";
 export const signedIn =
   JSON.parse(localStorage.getItem(key) ?? "null")?.google === true;
 async function config() {
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (url && publishableKey?.startsWith("sb_publishable_"))
+    return { url, publishableKey };
   const res = await monitoredFetch("account", apiBase + "/auth/config");
   if (!res.ok) throw Error("Google sign-in requires hosted Supabase.");
   return res.json();
@@ -41,9 +45,12 @@ export async function google() {
 export async function callback() {
   const params = new URLSearchParams(location.search);
   const code = params.get("code");
-  if (!code && !params.has("error")) return;
+  const cancelled =
+    params.has("error") ||
+    new URLSearchParams(location.hash.slice(1)).has("error");
+  if (!code && !cancelled) return;
   history.replaceState(null, "", "/");
-  if (!code) throw Error("Google sign-in cancelled.");
+  if (cancelled || !code) throw Error("Google sign-in cancelled.");
   const client = await auth();
   const { data, error } = await client.exchangeCodeForSession(code);
   if (error || !data.session)

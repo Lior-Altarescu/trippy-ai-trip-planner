@@ -62,6 +62,10 @@ try {
     if (url.pathname.endsWith("/logout")) return r.fulfill({ status: 204 });
     return r.fulfill({ json: user });
   });
+  await page.goto(origin + "/?error=access_denied#error=access_denied");
+  await page.getByText("Google sign-in cancelled.").waitFor();
+  assert.equal(page.url(), origin + "/");
+  await click("Continue as guest");
   await page.goto(origin);
   await page.evaluate(() =>
     localStorage.setItem(
@@ -69,7 +73,7 @@ try {
       JSON.stringify({ access_token: "guest" }),
     ),
   );
-  await click("Guest");
+  await click("Sign in");
   await click("Continue with Google");
   await page.getByText(/not enabled yet/).waitFor();
   enabled = true;
@@ -77,7 +81,7 @@ try {
   await click("Account");
   assert.ok(challenge);
   await click("Sign out");
-  await page.getByRole("button", { name: "Guest", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
   assert.equal(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("trippy-session")).access_token,
