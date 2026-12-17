@@ -94,11 +94,10 @@ async function auth(
     },
   }).auth;
 }
-const calendarKey = "trippy-calendar-return";
+const calendarKey = "trippy-calendar-export-v2";
 export type CalendarReturn = {
   tripId: string;
   token?: string;
-  email?: string;
   error?: string;
 };
 export let calendarReturn: CalendarReturn | undefined;
@@ -162,7 +161,6 @@ export async function callback() {
       const { data, error } = await client.exchangeCodeForSession(code);
       if (error || !data.session?.provider_token) throw Error();
       calendarReturn.token = data.session.provider_token;
-      calendarReturn.email = data.session.user.email;
     } catch {
       calendarReturn.error =
         "Calendar authorization expired or failed. Reconnect to try again.";

@@ -16,15 +16,10 @@ export function GoogleCalendar({
   lock: (value: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [connection, setConnection] = useState<{
-    token: string;
-    email?: string;
-  }>();
   useEffect(() => {
     const returned = takeCalendarReturn();
     if (!returned || returned.tripId !== trip.id) return;
-    if (returned.token)
-      setConnection({ token: returned.token, email: returned.email });
+    if (returned.token) void exportStops(returned.token);
     if (returned.error) {
       setError(returned.error);
       track("calendar_authorization_failed");
@@ -34,36 +29,33 @@ export function GoogleCalendar({
   const [error, setError] = useState("");
   const [progress, setProgress] = useState("");
 
-  const [done, setDone] = useState(false);
+  const [exported, setExported] = useState<Trip>();
+  const done = exported === trip;
   const total = trip.plan.itinerary.reduce(
     (n, d) => n + d.activities.length,
     0,
   );
   function open() {
-    setDone(false);
     setError("");
     setProgress("");
     dialog.current?.showModal();
   }
   async function add() {
     if (busy) return;
-    if (!connection) {
-      lock(true);
-      try {
-        await connectCalendar(trip.id);
-      } catch {
-        setError("Couldn’t connect to Google Calendar. Try again.");
-      } finally {
-        lock(false);
-      }
-      return;
+    lock(true);
+    try {
+      await connectCalendar(trip.id);
+    } catch {
+      setError("Couldn’t connect to Google Calendar. Try again.");
+      lock(false);
     }
+  }
+  async function exportStops(token: string) {
     lock(true);
     setError("");
 
     let completed = 0;
     try {
-      const token = connection.token;
       setProgress("Loading saved stops…");
       const { events } = await request<{
         events: ReturnType<typeof calendarEvents>;
@@ -92,8 +84,6 @@ export function GoogleCalendar({
             completed++;
             continue;
           }
-          if (result.status === 401 || result.status === 403)
-            setConnection(undefined);
           throw Error(
             reason === "accessNotConfigured"
               ? "The Google Calendar API needs to be enabled for Trippy."
@@ -103,8 +93,8 @@ export function GoogleCalendar({
         completed++;
       }
       track("calendar_exported");
-      setDone(true);
-      setConnection(undefined);
+      setExported(trip);
+      dialog.current?.close();
     } catch (e) {
       setError(
         (completed ? completed + " stops processed. " : "") +
@@ -117,16 +107,25 @@ export function GoogleCalendar({
   }
   return (
     <>
-      <button disabled={busy} onClick={open}>
-        <CalendarDays />
-        Export to Calendar
-      </button>
+      {done ? (
+        <a
+          href="https://calendar.google.com/calendar/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Trip added · Open Google Calendar ↗
+        </a>
+      ) : (
+        <button disabled={busy} onClick={open}>
+          <CalendarDays />
+          Export to Calendar
+        </button>
+      )}
       <dialog
         className="calendarConnect"
         ref={dialog}
         data-private
         aria-label="Export to Calendar"
-        onClose={() => setConnection(undefined)}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -139,35 +138,20 @@ export function GoogleCalendar({
         >
           <X />
         </button>
-        <h3>
-          {done ? "Your trip is on Google Calendar" : "Export to Calendar"}
-        </h3>
-        {done ? (
-          <a
-            href="https://calendar.google.com/calendar/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open Google Calendar ↗
-          </a>
+        <h3>Export to Calendar</h3>
+        {progress ? (
+          <p role="status">{progress}</p>
         ) : (
           <>
             <p>
-              Add {total} saved stops to your primary Google Calendar in{" "}
-              {trip.brief.destination} local time.{" "}
-              {connection
-                ? "Connected to " +
-                  (connection.email || "Google Calendar") +
-                  "."
-                : "You’ll return here after choosing your Google account."}
+              After you approve access, Trippy will add {total} saved stops to
+              your selected Google account’s primary calendar in{" "}
+              {trip.brief.destination} local time.
             </p>
             <p>This is a one-time copy. Later edits won’t sync.</p>
             {error && <p role="alert">{error}</p>}
             <button className="primary" disabled={busy} onClick={add}>
-              {progress ||
-                (connection
-                  ? "Add Trip to Calendar"
-                  : "Connect Google Calendar")}
+              Connect and Export
             </button>
           </>
         )}

@@ -138,11 +138,12 @@ try {
     },
   );
   await click("Export to Calendar");
-  await click("Connect Google Calendar");
+  await click("Connect and Export");
   await page.getByText(/didn’t authorize/).waitFor();
-  await click("Connect Google Calendar");
-  await page.getByText(/Connected to example@example.org/).waitFor();
   assert.equal(inserted.length, 0);
+  await click("Connect and Export");
+  await page.getByText(/Trip added · Open Google Calendar/).waitFor();
+  assert.equal(await page.locator(".calendarConnect").isVisible(), false);
   assert.equal(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("trippy-session")!).access_token,
@@ -153,12 +154,10 @@ try {
     await page.evaluate(() => JSON.stringify(sessionStorage).includes("mock")),
     false,
   );
-  await click("Add Trip to Calendar");
-  await page.getByText("Your trip is on Google Calendar").waitFor();
   assert.equal(inserted.length, 3);
   assert.equal(inserted[0].start.timeZone, "Europe/Paris");
   assert.equal(inserted[0].start.dateTime, "2027-06-20T07:00:00Z");
-  await click("Close calendar");
+
   assert.equal(
     await page.locator(".timeline .hours,.timeline .stopTools").count(),
     0,
