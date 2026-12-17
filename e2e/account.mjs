@@ -80,11 +80,11 @@ try {
   await page.goto(origin + "/?error=access_denied#error=access_denied");
   await page.getByText("Google sign-in cancelled.").waitFor();
   assert.equal(page.url(), origin + "/");
-  assert.equal(await page.locator(".accountPanel button").count(), 1);
+  assert.equal(await page.locator(".accountPanel").count(), 0);
   await page.waitForFunction(
     () => document.querySelector(".googleLogin img")?.naturalWidth > 0,
   );
-  await page.keyboard.press("Escape");
+  await click("Dismiss");
   await page.goto(origin);
   await page.evaluate(() =>
     localStorage.setItem(
@@ -92,7 +92,6 @@ try {
       JSON.stringify({ access_token: "guest" }),
     ),
   );
-  await click("Sign in");
   await click("Sign in with Google");
   await page.getByText(/not enabled yet/).waitFor();
   enabled = true;
@@ -123,7 +122,9 @@ try {
   await page.locator(".guest img").waitFor({ state: "detached" });
   assert.equal(await page.locator(".guest .face").textContent(), "ZP");
   await click("Sign out");
-  await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
+  await page
+    .getByRole("button", { name: "Sign in with Google", exact: true })
+    .waitFor();
   assert.equal(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("trippy-session")).access_token,

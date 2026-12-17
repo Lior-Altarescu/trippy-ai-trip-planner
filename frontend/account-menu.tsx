@@ -41,7 +41,7 @@ export function AccountMenu({
   authError: string;
   interests: string[];
 }) {
-  const [open, setOpen] = useState(!!authError);
+  const [open, setOpen] = useState(signedIn && !!authError);
   const [prefs, setPrefs] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(authError);
@@ -107,6 +107,27 @@ export function AccountMenu({
       setPending(false);
     }
   }
+  if (!signedIn)
+    return (
+      <>
+        <button
+          className="googleLogin"
+          disabled={busy || pending}
+          onClick={authenticate}
+        >
+          <img src="/google.svg" width="20" height="20" alt="" />
+          Sign in with Google
+        </button>
+        {error && (
+          <div className="loginError" role="alert">
+            {error}
+            <button aria-label="Dismiss" onClick={() => setError("")}>
+              ×
+            </button>
+          </div>
+        )}
+      </>
+    );
   const photo = retried
     ? person?.photo.replace(/=s\d+(-c)?$/, "") + "=s128-c"
     : person?.photo;
@@ -140,12 +161,11 @@ export function AccountMenu({
       <button
         ref={trigger}
         className="guest"
-        aria-label={signedIn ? "Account" : "Sign in"}
+        aria-label="Account"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
       >
         {face}
-        {!signedIn && "Sign in"}
         <ChevronDown />
       </button>
       {open && (
@@ -210,7 +230,7 @@ export function AccountMenu({
             </>
           ) : (
             <>
-              {person ? (
+              {person && (
                 <div className="identity">
                   {face}
                   <div>
@@ -218,56 +238,38 @@ export function AccountMenu({
                     <small>{person.email}</small>
                   </div>
                 </div>
-              ) : (
-                <div className="guestIntro">
-                  <strong>Save your adventures</strong>
-                  <button
-                    className="googleLogin"
-                    disabled={busy || pending}
-                    onClick={authenticate}
-                  >
-                    <img src="/google.svg" width="20" height="20" alt="" />
-                    Sign in with Google
-                  </button>
-                </div>
               )}
-              {signedIn && (
-                <button
-                  className="accountRow"
-                  disabled={busy}
-                  onClick={() => {
-                    close();
-                    saved();
-                  }}
-                >
-                  <BriefcaseBusiness />
-                  My trips
-                </button>
-              )}
-              {signedIn && (
-                <button
-                  ref={settings}
-                  className="accountRow"
-                  onClick={() => {
-                    setPrefs(true);
-                    requestAnimationFrame(() => back.current?.focus());
-                  }}
-                >
-                  <Settings2 />
-                  Preferences
-                  <ChevronRight className="end" />
-                </button>
-              )}
-              {signedIn && (
-                <button
-                  className="accountRow signout"
-                  disabled={busy || pending}
-                  onClick={authenticate}
-                >
-                  <LogOut />
-                  Sign out
-                </button>
-              )}
+              <button
+                className="accountRow"
+                disabled={busy}
+                onClick={() => {
+                  close();
+                  saved();
+                }}
+              >
+                <BriefcaseBusiness />
+                My trips
+              </button>
+              <button
+                ref={settings}
+                className="accountRow"
+                onClick={() => {
+                  setPrefs(true);
+                  requestAnimationFrame(() => back.current?.focus());
+                }}
+              >
+                <Settings2 />
+                Preferences
+                <ChevronRight className="end" />
+              </button>
+              <button
+                className="accountRow signout"
+                disabled={busy || pending}
+                onClick={authenticate}
+              >
+                <LogOut />
+                Sign out
+              </button>
               {error && <p role="alert">{error}</p>}
             </>
           )}

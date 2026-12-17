@@ -72,9 +72,8 @@ try {
     return r.abort();
   });
   await p.goto("http://127.0.0.1:" + server.address().port);
-  await p.getByText("Sign in", { exact: true }).click();
-  assert.equal(await p.locator(".accountPanel button").count(), 1);
-  await p.keyboard.press("Escape");
+  await p.getByRole("button", { name: "Sign in with Google" }).waitFor();
+  assert.equal(await p.locator(".accountPanel").count(), 0);
   await p.locator("[name=notes]").fill("private-sentinel-note");
   await p.getByText("My trips", { exact: true }).click();
   await p.getByText(/Can’t reach Trippy/).waitFor();
