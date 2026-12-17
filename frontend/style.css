@@ -1524,19 +1524,21 @@ fieldset:has(.tripNotes) {
   padding: 12px;
 }
 .accountPanel:has(.guestIntro) {
-  width: min(252px, 92vw);
+  width: min(224px, 92vw);
   border-radius: 16px;
   top: calc(100% + 5px);
 }
 @media (min-width: 601px) {
   .accountPanel:has(.guestIntro) {
-    right: max(-70px, 14px - 5vw);
+    right: max(-55px, 14px - 5vw);
   }
 }
 .guestIntro {
   padding: 7px;
 }
 .guestIntro strong {
+  display: block;
+  margin-bottom: 9px;
   font-size: 16px;
   letter-spacing: -0.5px;
 }
@@ -1545,10 +1547,6 @@ fieldset:has(.tripNotes) {
   font-size: 14px;
   line-height: 1.45;
   color: #526882;
-}
-.guestIntro p {
-  margin: 3px 0 12px;
-  font-size: 13px;
 }
 .accountPanel [role="alert"] {
   padding: 8px;
