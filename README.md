@@ -10,6 +10,12 @@ The engineering challenge is deciding which parts of that request to trust a lan
 
 ![Trippy showing a two-day Rome itinerary with numbered stops on the map](docs/planner.jpg)
 
+## Engineering highlights
+
+| [AI evaluations](#evaluation-results) | [PostgreSQL](#database-design) | [Cloudflare Turnstile](#cloudflare-and-api-security) | [Development](#development-workflow) |
+| --- | --- | --- | --- |
+| 29 offline metrics passed. Six landmarks recovered through two outage scenarios. | Eight concurrent requests competed for one remaining model reservation. Only one passed. | The gateway checks the hostname and distinguishes guest signup from trip planning. | Four local modes separate UI work, database integration and live AI testing. |
+
 ## How a request becomes a trip
 
 ```mermaid
@@ -47,7 +53,57 @@ flowchart TD
 | Vercel, Render and Cloudflare Turnstile | Vercel serves the UI and checks challenges before forwarding requests. One free Render instance runs Bun and keeps short-lived state in memory. It can take time to wake up. |
 | PostHog and Playwright | PostHog tracks latency, model usage and failures. Playwright checks what users actually see across browser sessions and screen sizes. |
 
-## What gets stored
+## Database design
+
+Why use Postgres for a trip planner? A trip fits naturally into one nested document, but ownership and spending need rules that hold across requests. Trippy puts the itinerary in JSONB and uses relational keys, row-level security and atomic updates for those rules.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o{ TRIPS : owns
+    AUTH_USERS {
+        uuid id PK
+    }
+    TRIPS {
+        uuid id PK
+        uuid user_id FK
+        jsonb brief
+        jsonb plan
+        timestamp created_at
+    }
+    AI_SPEND ||--o{ AI_PENDING : reserves
+    AI_SPEND {
+        date day PK
+        numeric usd
+    }
+    AI_PENDING {
+        uuid id PK
+        date day FK
+    }
+    AI_DAILY_CALLS {
+        date day PK
+        text subject PK
+        int calls
+    }
+    PLACE_CACHE {
+        text key PK
+        bigint updated
+        text payload
+        int bytes
+    }
+```
+
+The [ownership policy](supabase/migrations/001_trips.sql) checks `auth.uid() = user_id` for reads and writes. The [trip store](backend/storage.ts) uses the caller’s token. Only [server operations](backend/operations.ts) use the privileged key for shared cache and accounting data.
+
+<details>
+<summary><strong>Concurrency test · What happens when eight calls compete for the last $0.12?</strong></summary>
+
+The [database integration test](backend/operations.test.ts) starts a local ledger at $9.88 against a $10 ceiling. Eight requests arrive together. PostgreSQL locks the spending row and checks the ceiling as part of the update. A single request reaches the simulated provider. Its $0.001 charge leaves the ledger at $9.881, too little room for another $0.12 reservation.
+
+If the provider never reports a cost, the reservation stays in place. This protects the ceiling at the cost of potentially blocking requests early.
+
+</details>
+
+### What gets stored
 
 | Data | Location and lifetime |
 | --- | --- |
@@ -56,7 +112,36 @@ flowchart TD
 | AI usage and spend | [Daily counters](supabase/migrations/003_ai_quotas.sql) and [spending reservations](supabase/migrations/002_cache_and_budget.sql) live in Postgres, so restarting the API cannot reset the daily budget. |
 | Pending edits and Calendar access | A day preview digest expires after 30 minutes or an API restart. The browser holds the Google Calendar access token in memory for the export. |
 
-## Security and operating costs
+## Cloudflare and API security
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant V as Vercel gateway
+    participant C as Cloudflare Turnstile
+    participant R as Render API
+    participant S as Supabase
+    B->>V: Guest signup or planning request with token
+    V->>C: Verify token server-side
+    C-->>V: Success, hostname and action
+    alt Missing, invalid or mismatched challenge
+        V-->>B: Reject before reaching Render
+    else Valid challenge
+        V->>R: Proxy secret and keyed IP digest
+        R->>R: Apply network limits
+        alt Guest signup
+            R->>S: Create anonymous session
+        else Planning
+            R->>S: Validate session
+            R->>R: Check generation slots and emergency switch
+            R->>S: Reserve quota and budget before model dispatch
+        end
+    end
+```
+
+The [gateway](api/gateway.ts) checks a different action for signup and planning, so a signup token cannot authorize a model request. The [gateway tests](backend/gateway.test.ts) cover missing keys, mismatched actions and forged identity headers. Turnstile screens automated traffic. Supabase still decides which trips the caller can access.
+
+### Operating limits
 
 - **At the gateway** — Turnstile is required for guest signup and AI planning. Render checks a shared proxy secret on every route except health. Trip operations also require a valid user session.
 - **At the model boundary** — Guests share 20 calls per network per UTC day. Google accounts get 50 each. Batches and retries count separately. The server reserves $0.12 before each dispatch against a shared **$10 daily ceiling** and reconciles reported cost afterward.
@@ -67,6 +152,10 @@ flowchart TD
 
 ## Evaluation results
 
+**What happens if the main place provider goes offline?** With Photon blocked and an empty cache, Trippy found all six reference venues using OpenFreeMap. After a process restart, it recovered the same six from disk with venue network access blocked. The Colosseum matched its expected OpenStreetMap ID and landed 16 m from the reference point in both runs.
+
+[See all six map references, tolerances and 29 offline metrics →](docs/evaluations.md)
+
 | Check | Observed result | Reproduce |
 | --- | --- | --- |
 | [Offline evaluation](backend/eval.ts) with frozen places and scripted model responses | 29/29 metrics passed, including invented IDs, impossible walks, private edits and Calendar payloads | `pnpm eval` |
@@ -75,6 +164,19 @@ flowchart TD
 | [Live browser workflow](e2e/live.mjs) | Created a Rome trip, verified guest isolation, changed to Paris, previewed and saved a day on mobile, reopened and deleted the trip | [Live setup](docs/development.md#live-end-to-end-test) and `pnpm test:e2e` |
 
 These results cover specific test cases. The offline suite measures application behavior with controlled inputs. It cannot measure how often a live model recommends a good trip. The live browser test uses real services and can incur AI charges.
+
+## Development workflow
+
+| Goal | API command | Web command | What runs |
+| --- | --- | --- | --- |
+| Iterate on the UI | `pnpm demo` | `pnpm web` | In-memory trips and sample activities |
+| Test database policies | `pnpm local` | `API_PORT=3002 pnpm web` | Local Supabase after `pnpm db:start`, sample activities |
+| Check hosted persistence | `pnpm hosted` | `API_PORT=3003 pnpm web` | Hosted Supabase with sample activities and real accounts |
+| Exercise live AI | `pnpm start` | `pnpm web` | Hosted Supabase, venue providers and billable OpenRouter calls |
+
+For a change to the planner, run `pnpm check`, `pnpm test` and `pnpm eval`. Run `pnpm dashboard` to [inspect offline results and recent local AI calls](docs/development.md#quality-dashboard-and-preview). Use [Playwright](e2e/) to check browser behavior and `pnpm build` to compile the frontend and scan for secrets.
+
+[Local database setup](docs/development.md#local-supabase) · [Deployment guide](docs/development.md#free-preview-deployment) · [Render configuration](render.yaml) · [Vercel configuration](vercel.json)
 
 ## Run locally without API keys
 

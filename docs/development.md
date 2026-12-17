@@ -1,5 +1,7 @@
 # Trippy development and operations
 
+[Choose a development mode](../README.md#development-workflow) · [Database design](../README.md#database-design) · [Security flow](../README.md#cloudflare-and-api-security) · [Evaluation report](evaluations.md)
+
 ## Web app
 
 Install dependencies with `pnpm install --frozen-lockfile`. Run `PORT=3004 pnpm start` and, in a second terminal, `API_PORT=3004 pnpm web`. Visit http://127.0.0.1:5173. For offline development run `pnpm demo` and `pnpm web` instead. Use separate browser profiles when switching between demo and hosted sessions. The production build is `pnpm build`. For same-origin hosting, proxy /api/ to the backend and strip the /api prefix. For separate hosts follow the preview instructions below.
@@ -53,8 +55,8 @@ Run `pnpm hosted` with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env. Use po
 
 ## Connect live services
 
-1. For a new project only, enable Supabase anonymous sign-ins. Apply [the trips migration](../supabase/migrations/001_trips.sql) and [the cache and budget migration](../supabase/migrations/002_cache_and_budget.sql) in order.
-2. If .env is missing, copy .env.example to .env and supply the Supabase URL, publishable key, OpenRouter key and OPENROUTER_MODEL=z-ai/glm-5.3-flash. Use the publishable key for user sessions. The backend also requires SUPABASE_SECRET_KEY for the service-only cache and daily ledger, and migration 002.
+1. For a new project only, enable Supabase anonymous sign-ins. Apply [001 trips](../supabase/migrations/001_trips.sql), [002 cache and budget](../supabase/migrations/002_cache_and_budget.sql) and [003 AI quotas](../supabase/migrations/003_ai_quotas.sql) in order.
+2. If .env is missing, copy .env.example to .env and supply the Supabase URL, publishable key, OpenRouter key and OPENROUTER_MODEL=z-ai/glm-5.3-flash. Use the publishable key for user sessions. The backend also requires SUPABASE_SECRET_KEY for the service-only cache and daily ledger.
 3. Stop the demo and run `pnpm start` or `pnpm dev`. Repeat the example. Each generation can incur charges. Live sessions return a refresh token. Use Supabase Auth to refresh expired access tokens.
 4. Keep the server local until signup protection, request quotas and a spending cap are configured. Never commit .env or share tokens.
 
@@ -64,7 +66,7 @@ Run `pnpm check` and `pnpm test` for type checking and offline tests. Live Googl
 
 Start the live backend and web app as above. Install Chromium with `pnpm exec playwright install chromium` or set `CHROMIUM_PATH` to an existing Chromium executable. Run `pnpm test:e2e` against port 5173.
 
-To test separate production origins, run the following only against an environment you administer.
+The local Vite proxy bypasses the production challenge. For a deployment you administer, use the public frontend origin below. A headless browser can stall at Turnstile. Verify that flow interactively and keep production challenges enabled.
 
 ```sh
 TRIPPY_SITE_URL=https://your-site.vercel.app \
@@ -142,10 +144,10 @@ This guard covers requests made by Trippy through this Supabase project. For pro
 
 ## Free preview deployment
 
-1. Push the project to a private Git repository, excluding .env, SQLite files and local reports. Use the repository root for both hosts. The hosted database needs migrations 001 and 002.
+1. Push the project to a Git repository, excluding .env, SQLite files and local reports. Use the repository root for both hosts. The hosted database needs migrations 001 through 003. Generate a random proxy secret and configure the same TRIPPY_PROXY_SECRET on both hosts.
 2. Import render.yaml as a Render Blueprint. Supply the Supabase URL, publishable key, server secret and OpenRouter key using Render's environment settings. Set FRONTEND_ORIGIN to the exact Vercel production origin, for example https://your-project.vercel.app. If the URL is pending, start with https://example.invalid and update it before testing. Leave PLACE_CACHE_PATH unset. Add POSTHOG_PROJECT_KEY and POSTHOG_HOST on Render to enable monitoring. Check /health after deployment.
-3. On Vercel set VITE_API_ORIGIN to the Render HTTPS origin without /api. Deploy using vercel.json. Add the Vercel origin with trailing slash to Supabase Auth redirects. Use a stable origin for previews. Rebuild if the API URL changes.
-4. Test a cold start, sign-in, private trip isolation, an edit and a replan before inviting testers. The Render free instance can sleep and unsaved previews are process-local. Use a single instance. CORS is not an abuse control. Add rate limits before public access and review provider quotas. The local quality dashboard is excluded from the web build.
+3. Configure [Turnstile on the frontend hostname](#quotas-and-the-production-gateway). On Vercel set VITE_API_ORIGIN to the Render HTTPS origin without /api. Deploy using vercel.json. Add the Vercel origin with trailing slash to Supabase Auth redirects. Use a stable origin for previews. Rebuild if the API URL changes.
+4. Test a cold start, sign-in, private trip isolation, an edit and a replan before inviting testers. The Render free instance can sleep and unsaved previews are process-local. Use a single instance. CORS is not an abuse control. Check the [active limits](#abuse-controls-on-the-free-render-instance) and review provider quotas. The local quality dashboard is excluded from the web build.
 
 ## Credential checks
 
