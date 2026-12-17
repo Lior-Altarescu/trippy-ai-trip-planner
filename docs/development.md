@@ -1,6 +1,6 @@
 # Trippy development and operations
 
-[Choose a development mode](../README.md#development-workflow) · [Database design](../README.md#database-design) · [Security flow](../README.md#cloudflare-and-api-security) · [Evaluation report](evaluations.md)
+[Choose a development mode](../README.md#development-workflow) · [Database design](../README.md#database-design) · [Security flow](../README.md#cloudflare-and-api-security) · [Evaluation report](evaluations.md) · [Documentation roadmap](documentation-plan.md)
 
 ## Web app
 
