@@ -105,7 +105,7 @@ try {
   await page.route("https://accounts.google.com/gsi/client", (r) =>
     r.fulfill({
       contentType: "text/javascript",
-      body: 'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:"mock"})})}}}',
+      body: 'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>{const i=window.attempt=(window.attempt||0)+1;if(i<3)opts.error_callback({type:i===1?"popup_failed_to_open":"popup_closed"});else if(i===3)opts.callback({error:"access_denied"});else opts.callback({access_token:"mock"})}})}}}',
     }),
   );
   await page.route(
@@ -116,8 +116,23 @@ try {
       return r.fulfill({ json: {} });
     },
   );
-  await click("Google Calendar");
-  await click("Connect and add trip");
+  await click("Export to Calendar");
+  for (const message of [/browser blocked/, /window closed/, /didn’t grant/]) {
+    await click("Connect Google Calendar");
+    await page.getByText(message).waitFor();
+    assert.equal(inserted.length, 0);
+  }
+  await click("Add stops individually");
+  await page.locator(".calendarDrafts a").first().waitFor();
+  assert.equal(await page.locator(".calendarDrafts a").count(), 3);
+  const draft = new URL(
+    (await page.locator(".calendarDrafts a").first().getAttribute("href"))!,
+  );
+  assert.equal(
+    draft.searchParams.get("dates"),
+    "20270620T070000Z/20270620T080000Z",
+  );
+  await click("Connect Google Calendar");
   await page.getByText("Your trip is on Google Calendar").waitFor();
   assert.equal(inserted.length, 3);
   assert.equal(inserted[0].start.timeZone, "Europe/Paris");

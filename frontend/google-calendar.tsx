@@ -12,8 +12,12 @@ type Identity = {
         client_id: string;
         scope: string;
         include_granted_scopes: boolean;
-        callback: (data: { access_token?: string }) => void;
-        error_callback: () => void;
+        callback: (data: {
+          access_token?: string;
+          error?: string;
+          scope?: string;
+        }) => void;
+        error_callback: (e: { type?: string }) => void;
       }): { requestAccessToken(): void };
     };
   };
@@ -32,25 +36,76 @@ function loadGoogle() {
     document.head.append(script);
   }));
 }
+const scope = "https://www.googleapis.com/auth/calendar.events.owned";
+const authErrors = {
+  popup_failed_to_open:
+    "Your browser blocked Google’s sign-in window. Allow popups for Trippy, then try again.",
+  popup_closed:
+    "The Google window closed before authorization finished. If Google showed an error, check that your account has access to Trippy.",
+  access_denied:
+    "Google didn’t grant calendar access. Choose an allowed account and approve calendar access, or add stops individually.",
+  invalid_client:
+    "Google rejected Trippy’s OAuth client. Check the Google Cloud web client configuration.",
+  origin_mismatch:
+    "This site isn’t an authorized JavaScript origin for Trippy’s Google client.",
+  invalid_scope: "Google rejected the requested Calendar permission.",
+  unknown:
+    "Google couldn’t authorize this connection. Try opening Trippy in a regular browser window.",
+};
 function authorize(google: Identity) {
   return new Promise<string>((resolve, reject) => {
-    const stop = () =>
-      reject(
-        Error(
-          "Google Calendar wasn’t connected. Allow the popup and approve calendar access to continue.",
-        ),
+    const stop = (code?: string) => {
+      const reason =
+        code && Object.hasOwn(authErrors, code)
+          ? (code as keyof typeof authErrors)
+          : "unknown";
+      track(
+        ("calendar_auth_" +
+          reason) as `calendar_auth_${keyof typeof authErrors}`,
       );
+      reject(Error(authErrors[reason]));
+    };
     google.accounts.oauth2
       .initTokenClient({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID!,
-        scope: "https://www.googleapis.com/auth/calendar.events.owned",
+        scope,
         include_granted_scopes: false,
-        callback: (result) =>
-          result.access_token ? resolve(result.access_token) : stop(),
-        error_callback: stop,
+        callback: (result) => {
+          if (result.error || !result.access_token) return stop(result.error);
+          if (
+            result.scope &&
+            !result.scope
+              .split(" ")
+              .some((s) =>
+                [
+                  scope,
+                  "https://www.googleapis.com/auth/calendar.events",
+                  "https://www.googleapis.com/auth/calendar",
+                ].includes(s),
+              )
+          )
+            return stop("access_denied");
+          resolve(result.access_token);
+        },
+        error_callback: (e) => stop(e?.type),
       })
       .requestAccessToken();
   });
+}
+type Events = ReturnType<typeof calendarEvents>;
+function draft(event: Events[number]) {
+  const stamp = (iso: string) =>
+    new Date(iso).toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
+  return (
+    "https://calendar.google.com/calendar/render?" +
+    new URLSearchParams({
+      action: "TEMPLATE",
+      text: event.summary,
+      location: event.location,
+      dates: stamp(event.start.dateTime) + "/" + stamp(event.end.dateTime),
+      ctz: event.start.timeZone,
+    })
+  );
 }
 export function GoogleCalendar({
   trip,
@@ -65,12 +120,14 @@ export function GoogleCalendar({
   const [google, setGoogle] = useState<Identity>();
   const [error, setError] = useState("");
   const [progress, setProgress] = useState("");
+  const [drafts, setDrafts] = useState<Events>();
   const [done, setDone] = useState(false);
   const total = trip.plan.itinerary.reduce(
     (n, d) => n + d.activities.length,
     0,
   );
   async function open() {
+    setDrafts(undefined);
     setDone(false);
     setError("");
     setProgress("");
@@ -85,6 +142,20 @@ export function GoogleCalendar({
       setError((e as Error).message);
     }
   }
+  async function individual() {
+    lock(true);
+    try {
+      setDrafts(
+        (await request<{ events: Events }>("/" + trip.id + "/calendar")).events,
+      );
+    } catch {
+      setError(
+        "Couldn’t load your saved stops. Please reopen the trip and try again.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
   async function add() {
     if (!google || busy) return;
     lock(true);
@@ -93,6 +164,7 @@ export function GoogleCalendar({
     let completed = 0;
     try {
       const token = await authorize(google);
+      setProgress("Loading saved stops…");
       const { events } = await request<{
         events: ReturnType<typeof calendarEvents>;
       }>("/" + trip.id + "/calendar");
@@ -144,13 +216,13 @@ export function GoogleCalendar({
     <>
       <button disabled={busy} onClick={open}>
         <CalendarDays />
-        Google Calendar
+        Export to Calendar
       </button>
       <dialog
         className="calendarConnect"
         ref={dialog}
         data-private
-        aria-label="Google Calendar"
+        aria-label="Export to Calendar"
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -164,9 +236,7 @@ export function GoogleCalendar({
           <X />
         </button>
         <h3>
-          {done
-            ? "Your trip is on Google Calendar"
-            : "Add trip to Google Calendar"}
+          {done ? "Your trip is on Google Calendar" : "Export to Calendar"}
         </h3>
         {done ? (
           <a
@@ -179,7 +249,7 @@ export function GoogleCalendar({
         ) : (
           <>
             <p>
-              Add {total} saved stops to your primary calendar in{" "}
+              Add {total} saved stops to your primary Google Calendar in{" "}
               {trip.brief.destination} local time. Choose your Google account in
               the next step.
             </p>
@@ -190,8 +260,36 @@ export function GoogleCalendar({
               disabled={busy || !google}
               onClick={add}
             >
-              {progress || "Connect and add trip"}
+              {progress || "Connect Google Calendar"}
             </button>
+            {error &&
+              !busy &&
+              (drafts ? (
+                <div className="calendarDrafts">
+                  <p>Open each stop in Google Calendar and choose Save.</p>
+                  {drafts.map((event) => (
+                    <a
+                      key={event.id}
+                      href={draft(event)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {new Date(event.start.dateTime).toLocaleString("en-US", {
+                        timeZone: event.start.timeZone,
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      · {event.summary} ↗
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <button className="individualEvents" onClick={individual}>
+                  Add stops individually
+                </button>
+              ))}
           </>
         )}
       </dialog>
