@@ -1760,3 +1760,8 @@ fieldset:has(.tripNotes) {
 .calendarConnect p {
   overflow-wrap: anywhere;
 }
+
+.travelNotice a {
+  color: #245aca;
+  text-underline-offset: 2px;
+}

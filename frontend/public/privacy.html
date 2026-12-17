@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Privacy Policy · Trippy</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #edf6ff;
+        color: #233b5b;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 740px;
+        margin: clamp(12px, 5vw, 56px) auto;
+        padding: clamp(22px, 5vw, 54px);
+        background: white;
+        border-radius: 22px;
+      }
+      a {
+        color: #184fc0;
+        text-underline-offset: 3px;
+      }
+      h1,
+      h2 {
+        color: #112b51;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        font-size: clamp(32px, 6vw, 44px);
+        margin-bottom: 6px;
+      }
+      h2 {
+        margin: 1.7em 0 0.5em;
+        font-size: 21px;
+      }
+      small {
+        color: #526987;
+      }
+      p {
+        margin: 0.75em 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">← Back to Trippy</a>
+      <h1>Privacy Policy</h1>
+      <small>Updated December 17, 2026</small>
+      <p>
+        Trippy is a personal AI trip planner. You can plan a trip as a guest,
+        sign in to access trips across devices, or choose to export saved
+        activities to Google Calendar.
+      </p>
+      <h2>Accounts and saved trips</h2>
+      <p>
+        Supabase handles sign-in and stores your account ID, trip dates,
+        destination, preferences, notes and itineraries. If you sign in with
+        Google, Trippy uses your Google account identifier, email, name and
+        profile photo to identify you and display your account. Your browser
+        stores session credentials and local preferences.
+      </p>
+      <p>
+        Guest trips are also saved on the server, under a separate guest
+        account. Clearing browser storage can make those trips inaccessible
+        without deleting them. Delete unwanted trips before clearing your
+        browser.
+      </p>
+      <h2>Planning and maps</h2>
+      <p>
+        Trippy sends trip details, including your instructions, to OpenRouter
+        and the AI provider processing your request. Avoid entering sensitive
+        personal information. Place, map and walking route services may receive
+        venue names, coordinates or the area you are viewing. Trippy caches
+        place data to speed up planning. If you use dictation, your browser’s
+        speech provider may process your voice.
+      </p>
+      <h2>Google Calendar</h2>
+      <p>
+        Export is optional. Trippy requests permission to manage events on
+        calendars you own. After you confirm, Trippy uses this permission to add
+        saved stop names, locations and times to your primary Google Calendar.
+        It does not read your existing events or use calendar data to train AI
+        models. The browser holds the Calendar access token in memory for the
+        export.
+      </p>
+      <p>
+        Events are copied once. Editing or deleting a trip does not change
+        Google Calendar. You can remove those events in Calendar and
+        <a href="https://myaccount.google.com/connections"
+          >revoke Google access</a
+        >
+        at any time.
+      </p>
+      <h2>Hosting, security and diagnostics</h2>
+      <p>
+        Vercel and Render host Trippy. To limit abuse, Trippy uses Cloudflare
+        Turnstile and counts AI requests by account or by a keyed hash of the
+        guest’s IP address. Prior days’ counters are cleared when the next
+        request is admitted. Service providers may process IP addresses and
+        technical request data.
+      </p>
+      <p>
+        PostHog receives usage events, error and request diagnostics, AI
+        performance and cost metrics, and masked session recordings. Browser
+        monitoring masks text and form inputs and is disabled when the browser
+        signals Do Not Track or Global Privacy Control. This does not disable
+        server diagnostics.
+      </p>
+      <h2>Retention and your choices</h2>
+      <p>
+        Trippy keeps saved trips until you delete them or the associated account
+        is removed. In My trips, open a trip and select Delete. Hosting, backup
+        and diagnostic providers may retain records according to their own
+        retention policies.
+      </p>
+      <p>
+        For privacy questions or account deletion requests, contact the support
+        email listed on Trippy’s Google consent screen. Never send passwords or
+        access tokens.
+      </p>
+    </main>
+  </body>
+</html>

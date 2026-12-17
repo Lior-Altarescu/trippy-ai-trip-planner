@@ -856,10 +856,17 @@ function App({ authError }: { authError: string }) {
           )}
           {error && <p role="alert">{error}</p>}
           <footer className="travelNotice">
-            Trippy is a personal project and may make mistakes. Verify all
-            details with official sources and use Trippy at your own risk.
+            Trippy is a personal AI trip planner. Sign in with Google to access
+            saved trips across devices or connect Google Calendar to export your
+            itinerary.
             <br />
-            Trippy uses masked session recordings to improve the planner.
+            AI suggestions may be wrong. Verify all details with official
+            sources and use Trippy at your own risk.
+            <br />
+            Trippy uses masked session recordings to improve the planner.{" "}
+            <a href="/privacy.html" target="_blank" rel="noreferrer">
+              Privacy Policy
+            </a>
           </footer>
         </section>
       </main>
