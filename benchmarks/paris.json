@@ -1,0 +1,308 @@
+[
+  {
+    "name": "Eiffel Tower",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "way/5013364",
+      "point": [2.2945006, 48.8582599],
+      "kind": "tower"
+    }
+  },
+  {
+    "name": "Square Félix Desruelles",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/62287123",
+      "point": [2.3347225, 48.8536913],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Kozy",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/3350313293",
+      "point": [2.3462357, 48.8523803],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Odette",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/7889231280",
+      "point": [2.3465062, 48.8520433],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square René Viviani",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/236820131",
+      "point": [2.3475389, 48.8521218],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Treasury of Notre Dame",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/1913411918",
+      "point": [2.3500601, 48.8526313],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "The Tea Caddy",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/3350260993",
+      "point": [2.3469189, 48.8523191],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square André Lefèvre",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/20105409",
+      "point": [2.3454456, 48.8516842],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Shakespeare and Company Café",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/6862359885",
+      "point": [2.3472477, 48.8525298],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "The Cluny Museum",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "way/56640163",
+      "point": [2.3435643, 48.8506495],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Jardin médiéval du musée de Cluny",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/19741465",
+      "point": [2.3442572, 48.8507798],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Bisous Sucrés",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/9525603850",
+      "point": [2.3479853, 48.8517132],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square Samuel Paty",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/4433291",
+      "point": [2.3441189, 48.850083],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Musée d'Histoire de la Médecine",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/1426176059",
+      "point": [2.3409022, 48.8513247],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Maison d'Auguste Comte",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/12424873849",
+      "point": [2.3393342, 48.851041],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Café Panis",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/321932192",
+      "point": [2.3483718, 48.8522009],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square Jean XXIII",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/20444455",
+      "point": [2.3512693, 48.8523474],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Aux Arts etc",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/8069974533",
+      "point": [2.3489909, 48.8519102],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square de l'Île-de-France",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/20444469",
+      "point": [2.3522269, 48.852088],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Musée de la Préfecture de police",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/1426816232",
+      "point": [2.3483534, 48.8494311],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "A. Lacroix",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/5642083221",
+      "point": [2.3493944, 48.8517187],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square Michel Foucault",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/97602192",
+      "point": [2.3452558, 48.8493268],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "Musée Adam Mickiewicz",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/1426016793",
+      "point": [2.355588, 48.8513494],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Musée Boleslas Biegas",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/4679772363",
+      "point": [2.35562, 48.8513131],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Square Auguste Mariette-Pacha",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/97602191",
+      "point": [2.3459418, 48.849154],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "La Crème de Paris",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/1109398663",
+      "point": [2.3465993, 48.8530213],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Square Yves Coppens",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/97602197",
+      "point": [2.3463319, 48.8489744],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "L'ombre de Notre-Dame",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/12726980981",
+      "point": [2.3496195, 48.8535513],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Aux Tours de Notre-Dame",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/677597945",
+      "point": [2.3494187, 48.853629],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Conciergerie",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "node/910390736",
+      "point": [2.3460263, 48.8559492],
+      "kind": "museum"
+    }
+  },
+  {
+    "name": "Square Danielle Mitterrand",
+    "category": "Outdoors",
+    "place": {
+      "osm": "way/23071565",
+      "point": [2.3500156, 48.8505932],
+      "kind": "park"
+    }
+  },
+  {
+    "name": "La Dame de Paris",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/677610911",
+      "point": [2.3498689, 48.8542513],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Sur le pouce",
+    "category": "Food & drinks",
+    "place": {
+      "osm": "node/5943857035",
+      "point": [2.3500484, 48.8545265],
+      "kind": "cafe"
+    }
+  },
+  {
+    "name": "Mémorial de la Shoah",
+    "category": "Sightseeing",
+    "place": {
+      "osm": "way/124052479",
+      "point": [2.356112, 48.8548838],
+      "kind": "museum"
+    }
+  }
+]

@@ -1,0 +1,380 @@
+{
+  "started": "2026-12-17T11:06:12.246Z",
+  "requests": [
+    "Exactly three stops. Start with The Cluny Museum, then a cafe, then a park.",
+    "Exactly two stops, both museums. Start no earlier than 14:00.",
+    "Exactly three stops. A park, lunch at a cafe at 13:00, then a museum.",
+    "Exactly three stops. Start at the Eiffel Tower, visit a museum, then a cafe. Finish by 17:00.",
+    "Two days. Exactly two stops per day. Day one a museum then a park. Day two a cafe then a museum. Start each day at 11:00 or later."
+  ],
+  "rows": [
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "case": 1,
+      "seconds": 6.559,
+      "usd": 0.000505264,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Cohere",
+      "served": "z-ai/glm-5.3-flash",
+      "promptVersion": "10",
+      "days": [
+        [
+          "The Cluny Museum @ 10:00",
+          "Kozy @ 13:00",
+          "Square Samuel Paty @ 15:00"
+        ]
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "case": 1,
+      "seconds": null,
+      "usd": null,
+      "valid": false,
+      "checks": [],
+      "outcome": "timeout",
+      "promptVersion": "10"
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "case": 1,
+      "seconds": 1.885,
+      "usd": 0.0003753,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Google AI Studio",
+      "served": "google/gemini-2.5-flash-lite",
+      "promptVersion": "10",
+      "days": [
+        [
+          "The Cluny Museum @ 9:53",
+          "Shakespeare and Company Café @ 12:00",
+          "Jardin médiéval du musée de Cluny @ 14:00"
+        ]
+      ]
+    },
+    {
+      "model": "openai/gpt-4.1-nano",
+      "case": 1,
+      "seconds": 2.035,
+      "usd": 0.0003048,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Azure",
+      "served": "openai/gpt-4.1-nano",
+      "promptVersion": "10",
+      "days": [
+        [
+          "The Cluny Museum @ 10:00",
+          "Kozy @ 13:00",
+          "Square Félix Desruelles @ 15:00"
+        ]
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "case": 2,
+      "seconds": null,
+      "usd": null,
+      "valid": false,
+      "checks": [],
+      "outcome": "timeout",
+      "promptVersion": "10"
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "case": 2,
+      "seconds": 1.494,
+      "usd": 0.000356,
+      "valid": false,
+      "checks": [],
+      "outcome": "rejected",
+      "provider": "Google AI Studio",
+      "served": "google/gemini-2.5-flash-lite",
+      "promptVersion": "10"
+    },
+    {
+      "model": "openai/gpt-4.1-nano",
+      "case": 2,
+      "seconds": 2.153,
+      "usd": 0.0002941,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Azure",
+      "served": "openai/gpt-4.1-nano",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Treasury of Notre Dame @ 14:00",
+          "Musée d'Histoire de la Médecine @ 16:13"
+        ]
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "case": 2,
+      "seconds": 13.205,
+      "usd": 0.0012793,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "ModelRun",
+      "served": "z-ai/glm-5.3-flash",
+      "promptVersion": "10",
+      "days": [
+        [
+          "The Cluny Museum @ 14:00",
+          "Musée d'Histoire de la Médecine @ 17:00"
+        ]
+      ]
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "case": 3,
+      "seconds": 1.927,
+      "usd": 0.000375,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Google AI Studio",
+      "served": "google/gemini-2.5-flash-lite",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Square René Viviani @ 10:00",
+          "Kozy @ 13:00",
+          "Treasury of Notre Dame @ 15:00"
+        ]
+      ]
+    },
+    {
+      "model": "openai/gpt-4.1-nano",
+      "case": 3,
+      "seconds": 2.36,
+      "usd": 0.000295,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Azure",
+      "served": "openai/gpt-4.1-nano",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Square Félix Desruelles @ 10:00",
+          "Kozy @ 13:00",
+          "Treasury of Notre Dame @ 15:00"
+        ]
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "case": 3,
+      "seconds": 2.999,
+      "usd": 0.0003629,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Makora",
+      "served": "z-ai/glm-5.3-flash",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Square Félix Desruelles @ 10:00",
+          "Kozy @ 13:00",
+          "The Cluny Museum @ 15:00"
+        ]
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "case": 3,
+      "seconds": 40.664,
+      "usd": 0.0022604,
+      "valid": false,
+      "checks": [],
+      "outcome": "invalid_schema",
+      "provider": "Alibaba",
+      "served": "qwen/qwen3.8-flash",
+      "promptVersion": "10"
+    },
+    {
+      "model": "openai/gpt-4.1-nano",
+      "case": 4,
+      "seconds": 1.809,
+      "usd": 0.0003214,
+      "valid": true,
+      "checks": [
+        true,
+        false,
+        true
+      ],
+      "outcome": "miss",
+      "provider": "Azure",
+      "served": "openai/gpt-4.1-nano",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Eiffel Tower @ 8:00",
+          "Treasury of Notre Dame @ 13:00",
+          "Square Jean XXIII @ 16:00"
+        ]
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "case": 4,
+      "seconds": 2.905,
+      "usd": 0.000318822,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Cohere",
+      "served": "z-ai/glm-5.3-flash",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Eiffel Tower @ 10:00",
+          "The Cluny Museum @ 13:07",
+          "Odette @ 16:00"
+        ]
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "case": 4,
+      "seconds": null,
+      "usd": null,
+      "valid": false,
+      "checks": [],
+      "outcome": "timeout",
+      "promptVersion": "10"
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "case": 4,
+      "seconds": 1.496,
+      "usd": 0.0003833,
+      "valid": false,
+      "checks": [],
+      "outcome": "rejected",
+      "provider": "Google AI Studio",
+      "served": "google/gemini-2.5-flash-lite",
+      "promptVersion": "10"
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "case": 5,
+      "seconds": 24.772,
+      "usd": 0.00113944,
+      "valid": false,
+      "checks": [],
+      "outcome": "invalid_response",
+      "provider": "Relace",
+      "served": "z-ai/glm-5.3-flash",
+      "promptVersion": "10"
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "case": 5,
+      "seconds": null,
+      "usd": null,
+      "valid": false,
+      "checks": [],
+      "outcome": "timeout",
+      "promptVersion": "10"
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "case": 5,
+      "seconds": 1.793,
+      "usd": 0.000426,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Google AI Studio",
+      "served": "google/gemini-2.5-flash-lite",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Treasury of Notre Dame @ 11:00",
+          "Square René Viviani @ 14:00"
+        ],
+        [
+          "Kozy @ 11:00",
+          "The Cluny Museum @ 13:00"
+        ]
+      ]
+    },
+    {
+      "model": "openai/gpt-4.1-nano",
+      "case": 5,
+      "seconds": 2.119,
+      "usd": 0.0003445,
+      "valid": true,
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "pass",
+      "provider": "Azure",
+      "served": "openai/gpt-4.1-nano",
+      "promptVersion": "10",
+      "days": [
+        [
+          "Musée Boleslas Biegas @ 11:00",
+          "Square Félix Desruelles @ 14:00"
+        ],
+        [
+          "Café Panis @ 11:00",
+          "The Cluny Museum @ 13:00"
+        ]
+      ]
+    }
+  ]
+}

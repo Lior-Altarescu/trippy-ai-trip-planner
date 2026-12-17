@@ -2,6 +2,8 @@
 
 [Planner](../README.md) · [Run the tests](development.md#checking-attraction-accuracy-and-the-trip-flow) · [Source fixtures](../backend/eval-live.ts)
 
+[Live OpenRouter comparison](model-comparison.md) · [Latest offline results](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/workflows/evals.yml)
+
 ## Two outage scenarios
 
 On December 17, 2026, the [failover test](../backend/eval-failover.ts) ran two separate processes against a disposable SQLite cache. Production uses Supabase. This test isolates retrieval and cache recovery from production data.
@@ -23,6 +25,8 @@ Each match must have the expected OpenStreetMap ID, name and category and fall w
 Run `pnpm eval:failover` to repeat both phases. The first phase requires network access. Neither phase calls OpenRouter. The requests explicitly name these landmarks, so the results measure targeted retrieval in three cities. They cannot establish general attraction recall or recommendation quality.
 
 ## Offline regression results
+
+The December 17 snapshot is reproducible at [7728db6](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/commit/7728db6fc0e9c32b21d6641843e4a87482e34b1b). See the [29-metric run](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/runs/50037752772) and the [separate integration tests](https://github.com/Lior-Altarescu/trippy-ai-trip-planner/actions/runs/50037752826). Provider failover and paid benchmarks run separately from CI.
 
 The [offline suite](../backend/eval.ts) uses frozen and synthetic records, scripted model replies and in-memory trips. Each row counts assertions within a metric. Run `pnpm eval` to repeat the checks without API credentials.
 

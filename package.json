@@ -15,6 +15,7 @@
     "eval:live": "bun backend/eval-live.ts",
     "eval:failover": "bun backend/eval-failover.ts",
     "check": "tsc --noEmit",
+    "check:docs": "node scripts/check-docs.mjs",
     "db:start": "sh scripts/local-db.sh",
     "db:stop": "supabase stop",
     "local": "bun backend/server.ts --local",
