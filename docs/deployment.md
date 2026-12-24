@@ -38,3 +38,21 @@ Set AI_DISABLED=true in Render and redeploy to pause planning while keeping save
 ## Credential checks
 
 Run `pnpm check:secrets` before sharing project files. The production web build and Render build run this check automatically. It scans source and built assets for common credential patterns and known configured values without printing matches. It skips local environment files, dependencies, SQLite and tool state. It cannot inspect Git history, remote logs or external dashboards. Keep the server-only .env outside Git and never put credentials in VITE_ variables. Keep TRIPPY_PROXY_SECRET and TURNSTILE_SECRET_KEY server-side.
+
+## Scheduled Supabase smoke check
+
+The [Supabase smoke check](../.github/workflows/supabase-smoke.yml) tests hosted Auth and a real RLS-protected read of the `trips` table three times a day, at 00:17, 08:17 and 16:17 UTC. It uses standard GitHub-hosted runners in this public repository and makes no OpenRouter, venue provider, or itinerary-generation calls. It does not write application rows, exercise the Vercel/Render gateway, or change any project settings.
+
+One-time setup before enabling the live check:
+
+1. In the Supabase dashboard for the deployed project, create a **dedicated test-only** email/password user in Authentication → Users (confirmed email). Do not use a personal account, enable an otherwise disabled login provider, or insert real trips. Copy the user's ID. The account must remain empty.
+2. In the repository's Settings → Secrets and variables → Actions, set these repository **variables**:
+   - `TRIPPY_SUPABASE_URL`: hosted Supabase HTTPS project URL.
+   - `TRIPPY_SUPABASE_PUBLISHABLE_KEY`: publishable key (legacy anon also accepted). Never use a secret or service-role key.
+   - `TRIPPY_SMOKE_USER_ID`: UUID of the dedicated test-only user.
+3. Set repository **secrets** `TRIPPY_SMOKE_EMAIL` and `TRIPPY_SMOKE_PASSWORD` to that account's credentials. Never commit them. The existing authenticated role is limited by RLS to its own trips; the check itself only performs an ID-only SELECT scoped to this empty account. It verifies the identity before reading and signs out of its own session afterward.
+4. After merging, run **Supabase smoke check → Run workflow** on `main`. Confirm the test and smoke jobs both pass. A misconfigured or failed request fails the job without printing tokens, credentials, or response bodies. Configure GitHub Actions failure notifications in your GitHub settings if desired.
+
+The offline tests run against mocked responses on relevant branch changes; live credentials are only passed to the scheduled or manually dispatched main-branch job. Supabase can still pause Free projects if activity is insufficient; this is an availability check, not a guarantee against pausing. Scheduled GitHub workflows in public repositories can be disabled after 60 days without repository activity. See [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing) and [GitHub workflow scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+To stop the checks, disable the workflow in Actions. Remove the smoke credentials/variables and the dedicated test user if decommissioning. Do not upgrade or automatically restore a paused project based solely on a failed check.
