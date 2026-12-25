@@ -28,7 +28,7 @@ jobs:
   smoke:
     needs: test
     environment: Trippy staging
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ops/supabase-smoke-check' && github.actor == 'Lior-Altarescu' && github.event.before == 'e5e722af20c916dc924eccad678916f43f6b83f4'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
