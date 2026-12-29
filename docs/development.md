@@ -142,3 +142,11 @@ The production frontend requests the public PostHog ingestion token from /teleme
 ### Abuse controls on the free Render instance
 
 [Process-local limits and emergency switch](deployment.md#abuse-controls-on-the-free-render-instance)
+
+## Running the browser suite without model credentials
+
+Start `bun e2e/fixture.ts` and `pnpm web --strictPort` in separate terminals. Run `TRIPPY_FIXTURE=1 pnpm test:e2e` to exercise create, isolation, edit, preview, save and delete with in-memory storage and deterministic places. The default live test still requires a live API and can spend model credits. Use `pnpm test:monitoring` for the production build with intercepted PostHog requests.
+
+For database tests, use a disposable project on a trusted machine. If Docker publishes ports beyond loopback, the local startup script stops the stack with data retained. Only ephemeral GitHub-hosted runners may proceed with that binding.
+
+See the [security policy](../SECURITY.md) for private reports and deployment controls.

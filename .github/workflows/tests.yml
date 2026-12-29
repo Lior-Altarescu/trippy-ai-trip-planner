@@ -1,5 +1,8 @@
 name: Tests
-on: push
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 
@@ -16,6 +19,7 @@ jobs:
       - run: pnpm check
       - run: pnpm check:docs
       - run: pnpm test
+      - run: node --test scripts/supabase-smoke.test.mjs
       - name: Run API and database tests with disposable Supabase
         run: |
           pnpm db:start
@@ -25,10 +29,16 @@ jobs:
         run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Run browser tests against local fixtures
         run: |
+          bun e2e/fixture.ts &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3001/health -o /dev/null
           pnpm web --strictPort &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
           pnpm test:dates
           pnpm test:account
           pnpm test:editor
+          node e2e/cities.mjs
+          node e2e/map.mjs
+          node e2e/voice.mjs
+          TRIPPY_FIXTURE=1 pnpm test:e2e
       - name: Build, scan for secrets and test monitoring
         run: pnpm test:monitoring

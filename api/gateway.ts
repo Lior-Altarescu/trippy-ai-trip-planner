@@ -41,10 +41,27 @@ export default {
       const value = req.headers.get(name);
       if (value) headers.set(name, value);
     }
-    const body = ["GET", "HEAD"].includes(req.method)
-      ? undefined
-      : await req.arrayBuffer();
-    if (body && body.byteLength > 16384) return fail(413, "Request too large");
+    let body: ArrayBuffer | undefined;
+    if (req.body) {
+      const buffer = new Uint8Array(16384);
+      const reader = req.body.getReader();
+      let size = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value.length > buffer.length - size) {
+            void reader.cancel().catch(() => {});
+            return fail(413, "Request too large");
+          }
+          buffer.set(value, size);
+          size += value.length;
+        }
+        body = buffer.buffer.slice(0, size);
+      } finally {
+        reader.releaseLock();
+      }
+    }
     const signup = req.method === "POST" && path === "/auth/anonymous";
     if (
       signup ||
