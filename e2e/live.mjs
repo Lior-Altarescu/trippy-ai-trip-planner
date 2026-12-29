@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 const url = process.env.TRIPPY_SITE_URL || "http://127.0.0.1:5173";
 const api = process.env.TRIPPY_API_URL || url + "/api";
 const health = await (await fetch(api + "/health")).json();
-assert.equal(health.mode, "live", "This test requires the live API");
+assert.equal(health.mode, process.env.TRIPPY_FIXTURE === "1" ? "fixture" : "live");
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });

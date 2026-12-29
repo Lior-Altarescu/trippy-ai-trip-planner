@@ -29,7 +29,24 @@ export function monitor(
       })
     : null;
   const calls: object[] = [];
-  return (event: Generation) => {
+  return (input: Generation) => {
+    // Only explicit metrics may reach logs or analytics, even for wider input objects.
+    const event: Generation = {
+      $ai_trace_id: input.$ai_trace_id,
+      $ai_model: input.$ai_model,
+      $ai_provider: input.$ai_provider,
+      $ai_http_status: input.$ai_http_status,
+      $ai_input_tokens: input.$ai_input_tokens,
+      $ai_output_tokens: input.$ai_output_tokens,
+      $ai_total_cost_usd: input.$ai_total_cost_usd,
+      $ai_error: input.$ai_error,
+      $ai_latency: input.$ai_latency,
+      $ai_is_error: input.$ai_is_error,
+      retrieval_ms: input.retrieval_ms,
+      candidate_count: input.candidate_count,
+      operation: input.operation,
+      prompt_version: input.prompt_version,
+    };
     if (
       process.env.NODE_ENV !== "production" &&
       process.env.NODE_ENV !== "test"

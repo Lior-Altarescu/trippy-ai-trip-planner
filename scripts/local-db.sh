@@ -11,5 +11,9 @@ supabase start --network-id "$network" -x realtime,storage-api,imgproxy,mailpit,
 docker port supabase_db_trippy 5432/tcp
 docker port supabase_kong_trippy 8000/tcp
 if docker port supabase_db_trippy 5432/tcp | grep -qv '^127\.0\.0\.1:' || docker port supabase_kong_trippy 8000/tcp | grep -qv '^127\.0\.0\.1:'; then
-  echo "Warning: Docker published Supabase beyond loopback. Use a trusted network only and run pnpm db:stop after testing." >&2
+  if [ "${GITHUB_ACTIONS:-}" != true ] || [ "${RUNNER_ENVIRONMENT:-}" != github-hosted ]; then
+    echo "Docker exposed Supabase beyond loopback. Stopping the stack and keeping local data. Check Docker port binding before retrying." >&2
+    supabase stop
+    exit 1
+  fi
 fi

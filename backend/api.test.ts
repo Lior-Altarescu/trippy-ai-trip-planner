@@ -224,11 +224,15 @@ test("PostHog receives a successful generation without travel details or credent
           },
         ],
       });
+    const capture = monitor("phc_local", receiver.url.origin);
     await openRouter(
       "private-test-key",
       "test-model",
       mock,
-      monitor("phc_local", receiver.url.origin),
+      (event) => {
+        const wider = { ...event, notes: "sensitive extra field" };
+        capture(wider);
+      },
       fixture,
     )({ ...input, preferences: "private preferences" }, "update_trip");
     const event = await received.promise;
@@ -247,6 +251,7 @@ test("PostHog receives a successful generation without travel details or credent
     for (const value of [
       "private-test-key",
       "private preferences",
+      "sensitive extra field",
       input.destination,
       activity.name,
     ])

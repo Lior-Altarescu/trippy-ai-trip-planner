@@ -1,8 +1,24 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+// Only read build outputs discovered on disk, never a request-derived path.
+const files = new Map();
+for (const name of readdirSync("frontend/dist", {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!name.isFile()) continue;
+  const file = name.parentPath + "/" + name.name;
+  const path = file.slice("frontend/dist".length).replaceAll("\\", "/");
+  if (
+    /^\/(assets\/[\w.-]+|index\.html|coast\.png|google\.svg|tide\.svg)$/.test(
+      path,
+    )
+  )
+    files.set(path, readFileSync(file));
+}
 const server = createServer((req, res) => {
   if (req.url === "/api/telemetry") {
     res.setHeader("Content-Type", "application/json");
@@ -15,9 +31,7 @@ const server = createServer((req, res) => {
     return;
   }
   const path = req.url === "/" ? "/index.html" : req.url;
-  if (
-    !/^\/(assets\/[\w.-]+|index.html|coast.png|google.svg|tide.svg)$/.test(path)
-  ) {
+  if (!files.has(path)) {
     res.writeHead(404);
     res.end();
     return;
@@ -34,7 +48,7 @@ const server = createServer((req, res) => {
             ? "image/svg+xml"
             : "image/png",
   );
-  res.end(readFileSync("frontend/dist" + path));
+  res.end(files.get(path));
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const browser = await chromium.launch({
@@ -48,7 +62,11 @@ try {
     const url = new URL(r.request().url());
     if (url.pathname === "/api/auth/anonymous") return r.abort();
     if (url.hostname === "127.0.0.1") return r.continue();
-    if (url.hostname.endsWith("posthog.com")) {
+    if (
+      ["https://us.i.posthog.com", "https://us-assets.i.posthog.com"].includes(
+        url.origin,
+      )
+    ) {
       if (url.pathname.endsWith("/posthog-recorder.js"))
         return r.fulfill({
           path: "node_modules/posthog-js/dist/posthog-recorder.js",
@@ -82,16 +100,22 @@ try {
       new ErrorEvent("error", { message: "private-sentinel-error" }),
     );
   });
-  await p.waitForTimeout(7200);
-  const body = data
-    .map((v) =>
-      v.startsWith("data=")
-        ? Buffer.from(new URLSearchParams(v).get("data"), "base64").toString()
-        : v,
-    )
-    .join("\n");
-  for (const name of ["$pageview", "request_failed", "$exception", "$snapshot"])
-    assert.ok(body.includes(name), name);
+  // Replay and analytics flush independently. Wait for both batches on slow runners.
+  const expected = ["$pageview", "request_failed", "$exception", "$snapshot"];
+  const deadline = Date.now() + 30000;
+  let body = "";
+  do {
+    await p.waitForTimeout(250);
+    body = data
+      .map((v) =>
+        v.startsWith("data=")
+          ? Buffer.from(new URLSearchParams(v).get("data"), "base64").toString()
+          : v,
+      )
+      .join("\n");
+    if (expected.every((name) => body.includes(name))) break;
+  } while (Date.now() < deadline);
+  for (const name of expected) assert.ok(body.includes(name), name);
   assert.doesNotMatch(body, /private-sentinel|\$autocapture/);
   for (const flag of ["doNotTrack", "globalPrivacyControl"]) {
     const privatePage = await browser.newPage();

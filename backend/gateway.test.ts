@@ -30,10 +30,11 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
       },
       { preconnect: original.preconnect },
     );
-    const send = (token: string, path = "trips") =>
+    const send = (token: string, path = "trips", body?: string) =>
       gateway.fetch(
         new Request("https://app.example.org/api/" + path, {
           method: "POST",
+          body,
           headers: {
             "x-vercel-forwarded-for": "192.0.2.3",
             "X-Trippy-Guest": "untrusted",
@@ -42,8 +43,9 @@ test("gateway verifies Turnstile before forwarding, replaces caller identity and
         }),
       );
     expect((await send("")).status).toBe(403);
+    expect((await send("test", "trips", "x".repeat(16385))).status).toBe(413);
     expect(calls.length).toBe(0);
-    const response = await send("test");
+    const response = await send("test", "trips", "x".repeat(16384));
     expect(calls.length).toBe(2);
     expect(response.headers.has("X-Trippy-Proxy")).toBe(false);
     expect(response.status).toBe(200);
