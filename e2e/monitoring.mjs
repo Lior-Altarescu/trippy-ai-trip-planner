@@ -100,16 +100,22 @@ try {
       new ErrorEvent("error", { message: "private-sentinel-error" }),
     );
   });
-  await p.waitForTimeout(7200);
-  const body = data
-    .map((v) =>
-      v.startsWith("data=")
-        ? Buffer.from(new URLSearchParams(v).get("data"), "base64").toString()
-        : v,
-    )
-    .join("\n");
-  for (const name of ["$pageview", "request_failed", "$exception", "$snapshot"])
-    assert.ok(body.includes(name), name);
+  // Replay and analytics flush independently. Wait for both batches on slow runners.
+  const expected = ["$pageview", "request_failed", "$exception", "$snapshot"];
+  const deadline = Date.now() + 30000;
+  let body = "";
+  do {
+    await p.waitForTimeout(250);
+    body = data
+      .map((v) =>
+        v.startsWith("data=")
+          ? Buffer.from(new URLSearchParams(v).get("data"), "base64").toString()
+          : v,
+      )
+      .join("\n");
+    if (expected.every((name) => body.includes(name))) break;
+  } while (Date.now() < deadline);
+  for (const name of expected) assert.ok(body.includes(name), name);
   assert.doesNotMatch(body, /private-sentinel|\$autocapture/);
   for (const flag of ["doNotTrack", "globalPrivacyControl"]) {
     const privatePage = await browser.newPage();
